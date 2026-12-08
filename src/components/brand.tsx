@@ -1,11 +1,34 @@
+import Image from "next/image"
 import Link from "next/link"
-import { cn } from "@/lib/utils"
 
-export function Brand({ light = false }: { light?: boolean }) {
+const logos = {
+  wordmark: { asset: "principal", width: 640, height: 210, label: "Redvia Salud, inicio" },
+  symbol: { asset: "isotipo", width: 288, height: 227, label: "Redvia Salud, inicio" },
+  institutional: {
+    asset: "institucional", width: 960, height: 380,
+    label: "Redvia Salud, inicio. Conectamos especialistas. Ampliamos tu atención.",
+  },
+} as const
+
+type BrandProps = {
+  variant?: keyof typeof logos
+  surface?: "light" | "dark"
+}
+
+export function Brand({ variant = "wordmark", surface = "light" }: BrandProps) {
+  const { asset, width, height, label } = logos[variant]
+  const suffix = surface === "dark" ? "-oscuro" : ""
   return (
-    <Link href="/" aria-label="Redvia Salud, inicio" className={cn("brand", light && "brand-light")}>
-      <span className="brand-mark" aria-hidden="true">R<span /></span>
-      <span aria-hidden="true" className="brand-word">Redvia<span>SALUD</span></span>
+    <Link href="/" aria-label={label} className={`brand brand--${variant}`}>
+      <Image
+        src={`/marca/${asset}${suffix}.webp`}
+        width={width}
+        height={height}
+        alt=""
+        className="brand-logo"
+        loading={variant === "institutional" ? "lazy" : "eager"}
+        unoptimized
+      />
     </Link>
   )
 }

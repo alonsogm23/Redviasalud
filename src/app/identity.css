@@ -1,0 +1,53 @@
+:root {
+  --redvia-navy: #0b273b;
+  --redvia-turquoise: #078878;
+  --redvia-white: #fff;
+  --redvia-ink: #143144;
+  --redvia-muted: #526771;
+  --redvia-mint: #e9f5ef;
+  --redvia-line: #dce7e3;
+  --redvia-field-line: #ccdcd5;
+  --redvia-action: #076f63;
+  --redvia-action-hover: #045a51;
+  --redvia-focus: #087166;
+  --redvia-on-dark: #f6fbfb;
+  --redvia-muted-dark: #c8d9df;
+  --redvia-turquoise-dark: #86dacc;
+
+  --redvia-font-body: "DM Sans Variable", Arial, sans-serif;
+  --redvia-font-heading: "Manrope Variable", Arial, sans-serif;
+  --redvia-type-caption: .75rem;
+  --redvia-type-label: .875rem;
+  --redvia-type-body: 1rem;
+  --redvia-type-section: clamp(2rem, 4vw, 3.15rem);
+  --redvia-type-page: clamp(2.35rem, 5vw, 4rem);
+
+  --redvia-space-2: .5rem;
+  --redvia-space-3: .75rem;
+  --redvia-space-4: 1rem;
+  --redvia-space-6: 1.5rem;
+  --redvia-shell-gutter: var(--redvia-space-6);
+  --redvia-shell-width: 76rem;
+  --redvia-radius-button: .5rem;
+  --redvia-radius-field: .55rem;
+  --redvia-radius-panel: 1rem;
+  --redvia-control-height: 2.75rem;
+  --redvia-control-height-large: 3.25rem;
+  --redvia-control-height-compact: 2.25rem;
+}
+
+@media (max-width: 640px) {
+  :root { --redvia-shell-gutter: 1.25rem; }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  max-width: 100%;
+}
+
+.brand--wordmark { width: clamp(8.5rem, 13vw, 9.75rem); }
+.brand--symbol { width: 2.5rem; }
+.brand--institutional { width: 21rem; }
+.brand-logo { display: block; width: 100%; height: auto; }

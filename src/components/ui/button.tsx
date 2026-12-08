@@ -4,7 +4,7 @@ import type { ComponentProps } from "react"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex min-h-[var(--redvia-control-height)] items-center justify-center gap-[var(--redvia-space-2)] rounded-button px-[var(--redvia-space-4)] py-[var(--redvia-space-2)] text-label font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -15,8 +15,8 @@ const buttonVariants = cva(
       },
       size: {
         default: "",
-        lg: "min-h-13 px-5 text-sm sm:px-6 sm:text-[15px]",
-        sm: "min-h-9 px-3 text-xs",
+        lg: "min-h-[var(--redvia-control-height-large)] px-5 text-label sm:px-6 sm:text-[15px]",
+        sm: "min-h-[var(--redvia-control-height-compact)] px-3 text-caption",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

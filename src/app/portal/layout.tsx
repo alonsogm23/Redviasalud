@@ -17,7 +17,8 @@ export default async function PortalLayout({ children }: { children: React.React
   return <div className="min-h-screen bg-[#f4f8f6]">
     <header className="border-b border-line bg-white">
       <div className="mx-auto flex h-[73px] max-w-[100rem] items-center justify-between gap-3 px-4 sm:px-7">
-        <Brand />
+        <div className="sm:hidden"><Brand variant="symbol" /></div>
+        <div className="hidden sm:block"><Brand /></div>
         <div className="flex items-center gap-2 sm:gap-4">
           <div className="hidden text-right sm:block">
             <Link href="/portal/preferencias" className="line-clamp-1 max-w-48 text-sm font-extrabold hover:underline">{profile.display_name}</Link>
