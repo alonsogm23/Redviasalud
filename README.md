@@ -10,6 +10,8 @@ Redvia Salud coordina acuerdos comerciales entre centros médicos y especialista
 
 La rama `rediseno-sitio-publico` incluye [capturas y comparaciones del rediseño](docs/revision-publica.md).
 
+[Capturas de la revisión del recorrido comercial](docs/revision-flujo-comercial.md)
+
 Para publicar la vista como sitio, configura la rama `main` y la carpeta `/docs` como origen en GitHub Pages. [Configuración de GitHub Pages](https://github.com/alonsogm23/Redviasalud/settings/pages)
 
 La vista de revisión incluye el sitio público y los portales de centros, profesionales y administración. Las operaciones que guardan datos se realizan en la aplicación conectada.

@@ -188,6 +188,8 @@ function show(moveFocus) {
   const section = query.get("seccion");
   const target = section && document.getElementById(section);
   if (target && host.contains(target)) {
+    const stage = target.closest("details");
+    if (stage) stage.open = true;
     target.scrollIntoView();
     if (moveFocus) focusContent(target);
   } else if (moveFocus) {

@@ -1,15 +1,15 @@
 export const pages = {
   "como-funciona": {
     title: "Cómo funciona Redvia Salud",
-    summary: "Coordinamos el proceso que permite a un centro médico y a un especialista evaluar una colaboración, desde la solicitud hasta el acuerdo.",
+    summary: "Una necesidad del centro y la disponibilidad de un especialista dan inicio al recorrido. Redvia coordina la revisión, la presentación y la propuesta de colaboración.",
   },
   "centros-medicos": {
     title: "Encuentra especialistas para tu centro médico",
-    summary: "Describe qué necesita tu centro y coordina colaboraciones compatibles con tus instalaciones, horarios y modalidades de atención.",
+    summary: "Amplía la atención de tu centro con profesionales que puedan cubrir tus horarios y modalidades. Redvia revisa las coincidencias para que puedas evaluar una colaboración con contexto.",
   },
   profesionales: {
     title: "Encuentra oportunidades para tu especialidad",
-    summary: "Crea tu perfil y encuentra colaboraciones presenciales o por telemedicina compatibles con tu disponibilidad y tus preferencias.",
+    summary: "Encuentra colaboraciones presenciales o por telemedicina acordes con tu disponibilidad. Revisa cada oportunidad y decide si quieres que Redvia presente tu perfil al centro.",
   },
   especialidades: {
     title: "Especialidades",
