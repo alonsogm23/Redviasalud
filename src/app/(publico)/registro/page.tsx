@@ -12,12 +12,12 @@ export default async function Register({ searchParams }: { searchParams: Promise
   const { tipo } = await searchParams
   return <AuthPanel title="Crea tu cuenta" description="Selecciona cómo quieres participar en Redvia Salud.">
     <ActionForm action={registerAccount} submit="Crear cuenta" captcha>
-      <fieldset className="grid grid-cols-2 gap-2">
+      <fieldset className="auth-account-choices">
         <legend className="mb-2 text-sm font-bold">Tipo de cuenta</legend>
-        <label className="flex items-center gap-2 rounded-lg border border-line p-2.5 text-sm font-bold has-checked:border-[#7ab7aa] has-checked:bg-mint">
+        <label className="auth-account-choice">
           <input type="radio" name="role" className="accent-accent" value="center" defaultChecked={tipo === "centro"} required /><Building2 size={16} aria-hidden="true" /> Centro médico
         </label>
-        <label className="flex items-center gap-2 rounded-lg border border-line p-2.5 text-sm font-bold has-checked:border-[#7ab7aa] has-checked:bg-mint">
+        <label className="auth-account-choice">
           <input type="radio" name="role" className="accent-accent" value="professional" defaultChecked={tipo === "profesional"} required /><Stethoscope size={16} aria-hidden="true" /> Profesional
         </label>
       </fieldset>

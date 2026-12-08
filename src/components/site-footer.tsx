@@ -10,11 +10,11 @@ const groups = [
 
 export function SiteFooter() {
   return (
-    <footer className="bg-navy text-on-dark [&_a:focus-visible]:outline-turquoise-dark">
-      <div className="shell grid gap-10 py-13 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_.85fr]">
+    <footer className="marketing-footer">
+      <div className="shell marketing-footer-grid">
         <div className="min-w-0">
           <Brand variant="institutional" surface="dark" />
-          <p className="mt-5 flex items-center gap-2 text-label text-turquoise-dark"><MapPin size={16} aria-hidden="true" /> Valparaíso, Chile</p>
+          <p className="marketing-footer-location"><MapPin size={16} aria-hidden="true" /> Valparaíso, Chile</p>
         </div>
         {groups.map(({ title, links }) => (
           <nav key={title} aria-label={title} className="grid content-start gap-3">
@@ -23,7 +23,7 @@ export function SiteFooter() {
           </nav>
         ))}
       </div>
-      <div className="shell border-t border-white/15 py-5 text-caption text-muted-dark">© {new Date().getFullYear()} Redvia Salud.</div>
+      <div className="shell marketing-footer-bottom">© {new Date().getFullYear()} Redvia Salud.</div>
     </footer>
   )
 }

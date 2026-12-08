@@ -1,50 +1,218 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, Building2, ClipboardList, Handshake, HeartPulse, Mail, MapPin, ScanSearch, ShieldCheck, Stethoscope, Video } from "lucide-react"
-import type { LucideIcon } from "lucide-react"
+import {
+  ArrowDown, ArrowRight, ArrowUpRight, Building2, CalendarDays, Check, ChevronDown, FileCheck2, Handshake,
+  MapPin, ShieldCheck, Stethoscope,
+} from "lucide-react"
 import { ActionForm } from "@/components/action-form"
-import { Button } from "@/components/ui/button"
+import { Brand } from "@/components/brand"
+import { ClosingBand, MarketingLink, PublicTitle, TextLink } from "@/components/marketing"
 import { Field, Input, Select, TextArea } from "@/components/ui/fields"
 import { registryUrl, specialties } from "@/lib/catalog"
 import { sendContact } from "@/lib/contact-action"
 import { contactTopics, type PageSlug } from "@/lib/content"
 
-export function PublicTitle({ title, summary, children }: { title: string; summary: string; children?: React.ReactNode }) {
-  return (
-    <section className="hero-surface border-b border-line">
-      <div className="shell py-13 sm:py-18">
-        <h1 className="page-title max-w-[19ch]">{title}</h1>
-        <p className="mt-5 max-w-[58ch] text-base leading-7 text-muted sm:text-lg">{summary}</p>
-        {children}
+type Page = { slug: PageSlug; title: string; summary: string; body?: string }
+type PageCopy = Pick<Page, "title" | "summary" | "body">
+
+const processStages = [
+  {
+    title: "Solicitud y perfil",
+    text: "El centro indica la especialidad que necesita, la ubicación, la modalidad y los horarios. El profesional registra su experiencia, disponibilidad y preferencias.",
+  },
+  {
+    title: "Evaluación de compatibilidad",
+    text: "Redvia contrasta requisitos, especialidad, ubicación y disponibilidad. La verificación de la especialidad y el consentimiento del profesional son necesarios para presentar su perfil.",
+  },
+  {
+    title: "Negociación y acuerdo",
+    text: "Centro y profesional revisan la propuesta comercial, acuerdan las condiciones y pueden registrar la vigencia y los documentos de la colaboración en el portal.",
+  },
+]
+
+function ProcessPage({ title, summary, body }: PageCopy) {
+  return <>
+    <section className="process-hero">
+      <div className="shell process-hero-grid">
+        <div>
+          <p className="marketing-kicker">El proceso de colaboración</p>
+          <h1 className="marketing-title">{title}</h1>
+          <p className="marketing-lede">{summary}</p>
+        </div>
+        <div className="process-map" role="group" aria-label="Centros y especialistas se conectan mediante Redvia">
+          <div className="process-inputs">
+            <div className="process-node"><Building2 size={20} aria-hidden="true" /><div><strong>Centro médico</strong><span>Publica su solicitud</span></div></div>
+            <div className="process-node"><Stethoscope size={20} aria-hidden="true" /><div><strong>Especialista</strong><span>Registra su perfil</span></div></div>
+          </div>
+          <div className="process-connections" aria-hidden="true"><span /><span /></div>
+          <div className="process-hub"><Brand surface="dark" variant="symbol" /><div><strong>Redvia Salud</strong><span>Evalúa la coincidencia</span></div></div>
+          <ArrowDown className="process-arrow" size={19} aria-hidden="true" />
+          <div className="process-result"><Handshake size={20} aria-hidden="true" /><div><strong>Propuesta de colaboración</strong><span>Las partes acuerdan las condiciones</span></div></div>
+        </div>
       </div>
     </section>
-  )
+    <section className="shell marketing-section process-details">
+      <div>
+        <h2 className="marketing-heading">Qué sucede en cada etapa</h2>
+        <p className="marketing-copy whitespace-pre-line">{body || "La conexión requiere información de ambas partes, una revisión de Redvia y una decisión compartida. Explora cada paso."}</p>
+      </div>
+      <div className="marketing-accordion">
+        {processStages.map(({ title, text }, index) => <details key={title} name="etapas-colaboracion" open={index === 0}>
+          <summary><span className="accordion-index" aria-hidden="true">{index + 1}</span><span>{title}</span><ChevronDown size={20} aria-hidden="true" /></summary>
+          <p>{text}</p>
+        </details>)}
+      </div>
+    </section>
+    <section className="shell process-action-band">
+      <strong>Empieza según tu perfil</strong>
+      <div className="marketing-actions">
+        <MarketingLink href="/registro?tipo=centro">Registrar mi centro</MarketingLink>
+        <MarketingLink href="/registro?tipo=profesional" variant="outline">Crear perfil profesional</MarketingLink>
+      </div>
+    </section>
+  </>
 }
 
-type Card = { icon: LucideIcon; title: string; description: string }
-function FeatureCards({ cards }: { cards: Card[] }) {
-  return <div className="grid gap-4 md:grid-cols-3">
-    {cards.map(({ icon: Icon, title, description }) => (
-      <article key={title} className="surface p-6">
-        <span className="icon-tile" aria-hidden="true"><Icon /></span>
-        <h2 className="mt-4 text-lg font-extrabold">{title}</h2>
-        <p className="mt-2 leading-7 text-muted">{description}</p>
-      </article>
-    ))}
-  </div>
+const centerSteps = [
+  { title: "Amplía las especialidades de tu centro", text: "Describe la atención que buscas incorporar y especifica modalidad, ubicación, horarios y experiencia requerida." },
+  { title: "Evalúa perfiles compatibles", text: "Redvia revisa coincidencias y presenta perfiles verificados que cuentan con autorización del profesional." },
+  { title: "Gestiona las propuestas", text: "Revisa condiciones, realiza contrapropuestas y consulta tus acuerdos desde el portal institucional." },
+]
+
+function CenterPage({ title, summary, body }: PageCopy) {
+  return <>
+    <section className="audience-hero audience-hero--center">
+      <div className="shell audience-hero-grid">
+        <div>
+          <p className="marketing-kicker">Centros médicos</p>
+          <h1 className="marketing-title">{title}</h1>
+          <p className="marketing-lede">{summary}</p>
+          <div className="marketing-actions">
+            <MarketingLink href="/registro?tipo=centro">Registrar mi centro</MarketingLink>
+            <MarketingLink href="/contacto" variant="outline">Contactar a Redvia</MarketingLink>
+          </div>
+        </div>
+        <figure className="audience-figure">
+          <Image src="/redvia-centro.webp" alt="Recepción luminosa de un centro médico" fill sizes="(max-width: 899px) 94vw, 560px" preload />
+          <figcaption><Building2 size={18} aria-hidden="true" /> Atención presencial y por telemedicina</figcaption>
+        </figure>
+      </div>
+    </section>
+    {body ? <div className="shell marketing-section"><div className="marketing-article whitespace-pre-line">{body}</div></div> :
+      <section className="shell marketing-section center-workflow">
+        <aside className="request-specimen">
+          <div className="specimen-header"><FileCheck2 size={22} aria-hidden="true" /><h2>Qué puedes definir en tu solicitud</h2></div>
+          <ul>
+            <li><Check size={17} aria-hidden="true" /> Especialidad y experiencia</li>
+            <li><Check size={17} aria-hidden="true" /> Ubicación y modalidad</li>
+            <li><Check size={17} aria-hidden="true" /> Disponibilidad y horarios</li>
+            <li><Check size={17} aria-hidden="true" /> Forma de colaboración</li>
+          </ul>
+        </aside>
+        <div className="editorial-list">
+          {centerSteps.map(({ title, text }) => <article key={title}><h2>{title}</h2><p>{text}</p></article>)}
+        </div>
+      </section>}
+    <ClosingBand title="Empieza con una solicitud" summary="Cuéntanos qué necesita tu centro y coordina la búsqueda desde el portal." href="/registro?tipo=centro" action="Crear cuenta institucional" />
+  </>
 }
 
-const centerCards = [
-  { icon: Building2, title: "Define la necesidad", description: "Crea un perfil institucional y describe la especialidad, ubicación, modalidad, horarios y experiencia que requieres." },
-  { icon: ShieldCheck, title: "Revisa perfiles autorizados", description: "Redvia revisa coincidencias. Tu centro puede consultar los perfiles que Redvia apruebe, después del consentimiento del profesional." },
-  { icon: Handshake, title: "Gestiona acuerdos y accesos", description: "Negocia condiciones, consulta documentos y asigna acceso de gestión o lectura a las personas autorizadas de tu centro." },
-]
+function ProfessionalPage({ title, summary, body }: PageCopy) {
+  return <>
+    <section className="audience-hero audience-hero--professional">
+      <div className="shell audience-hero-grid">
+        <div>
+          <p className="marketing-kicker">Profesionales especialistas</p>
+          <h1 className="marketing-title">{title}</h1>
+          <p className="marketing-lede">{summary}</p>
+          <div className="marketing-actions">
+            <MarketingLink href="/registro?tipo=profesional" variant="light">Crear perfil profesional</MarketingLink>
+            <MarketingLink href="/oportunidades" variant="outline">Ver oportunidades</MarketingLink>
+          </div>
+        </div>
+        <figure className="audience-figure professional-portrait">
+          <Image src="/redvia-especialista.webp" alt="Especialista revisando su agenda en una consulta" fill sizes="(max-width: 899px) 94vw, 560px" preload />
+        </figure>
+      </div>
+    </section>
+    {body ? <div className="shell marketing-section"><div className="marketing-article whitespace-pre-line">{body}</div></div> :
+      <section className="shell marketing-section professional-benefits">
+        <article className="professional-schedule">
+          <CalendarDays size={25} aria-hidden="true" />
+          <h2>Colabora con flexibilidad</h2>
+          <p>Define tu disponibilidad para jornadas presenciales o telemedicina. Explora búsquedas compatibles y decide cuáles te interesan.</p>
+          <TextLink href="/oportunidades">Explora las oportunidades</TextLink>
+        </article>
+        <article className="professional-privacy">
+          <ShieldCheck size={25} aria-hidden="true" />
+          <h2>Tú autorizas cada presentación</h2>
+          <p>Redvia consulta las coincidencias. Tu perfil se comparte con un centro cuando autorizas la presentación y Redvia la aprueba.</p>
+          <ol className="privacy-path">
+            <li>Perfil privado</li><li>Tu autorización</li><li>Presentación al centro</li>
+          </ol>
+        </article>
+      </section>}
+    <section id="verificacion" className="shell marketing-section marketing-section--compact verification-panel">
+      <div>
+        <p className="marketing-kicker">Confianza profesional</p>
+        <h2>Verificación de especialidad</h2>
+        <p>Solicita la verificación con tu número de inscripción. Redvia contrasta tu nombre y especialidad con el Registro Nacional de Prestadores Individuales de Salud antes de autorizar una presentación.</p>
+      </div>
+      <TextLink href={registryUrl} external>Consultar el registro oficial</TextLink>
+    </section>
+  </>
+}
 
-const professionalCards = [
-  { icon: Stethoscope, title: "Define tu perfil", description: "Registra especialidades, experiencia y disponibilidad para jornadas presenciales o telemedicina." },
-  { icon: ScanSearch, title: "Evalúa tus oportunidades", description: "Consulta las búsquedas compatibles, manifiesta interés o responde a invitaciones directas de Redvia." },
-  { icon: ShieldCheck, title: "Controla quién ve tu información", description: "Tú decides si autorizas a cada centro a ver tu perfil profesional. Puedes retirar el consentimiento desde el portal." },
-]
+const specialtyAreas = [...new Set(specialties.map(([, , area]) => area))]
+
+function SpecialtiesPage({ title, summary, body }: PageCopy) {
+  return <>
+    <PublicTitle label="Catálogo de atención" title={title} summary={summary} />
+    <div className="shell marketing-section directory-layout">
+      <aside className="directory-index">
+        <h2>Áreas de especialidad</h2>
+        <nav aria-label="Áreas de especialidad">
+          {specialtyAreas.map((area, index) => <a key={area} href={`#area-${index + 1}`}>{area}<ArrowRight size={15} aria-hidden="true" /></a>)}
+        </nav>
+      </aside>
+      <div className="directory-groups">
+        {body && <p className="marketing-copy whitespace-pre-line">{body}</p>}
+        {specialtyAreas.map((area, index) => <section key={area} id={`area-${index + 1}`}>
+          <h2>{area}</h2>
+          <ul>{specialties.filter(([, , category]) => category === area).map(([code, name]) =>
+            <li key={code}><Link href={`/oportunidades?especialidad=${code}`}>{name}<ArrowUpRight size={17} aria-hidden="true" /></Link></li>,
+          )}</ul>
+        </section>)}
+      </div>
+    </div>
+  </>
+}
+
+function AboutPage({ title, summary, body }: PageCopy) {
+  return <>
+    <section className="about-hero">
+      <div className="shell about-hero-inner">
+        <div className="about-intro">
+          <p className="marketing-kicker">Quiénes somos</p>
+          <h1 className="marketing-title">{title}</h1>
+          <p className="marketing-lede">{summary}</p>
+        </div>
+        <figure className="about-photo">
+          <Image src="/valparaiso.webp" alt="Vista ilustrativa de los cerros y el puerto de Valparaíso" fill sizes="(max-width: 899px) 94vw, 1150px" preload />
+          <figcaption><MapPin size={16} aria-hidden="true" /> Valparaíso, Chile</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section className="shell marketing-section about-story">
+      <h2 className="marketing-heading">Una red que comienza en Valparaíso</h2>
+      <div>
+        <p className="marketing-copy whitespace-pre-line">{body || "Acompañamos al centro que busca ampliar su oferta y al especialista que quiere encontrar nuevas oportunidades de colaboración."}</p>
+        {!body && <p className="marketing-copy">Revisamos la compatibilidad de cada oportunidad y ayudamos a que ambas partes definan las condiciones comerciales, ya sea para atención presencial o para telemedicina.</p>}
+        <TextLink href="/como-funciona">Conoce cómo trabajamos</TextLink>
+      </div>
+    </section>
+  </>
+}
 
 const faqs = [
   ["¿Qué hace Redvia Salud?", "Redvia coordina oportunidades de colaboración entre centros médicos y profesionales especialistas. Revisa coincidencias y apoya la negociación y el seguimiento comercial."],
@@ -55,12 +223,36 @@ const faqs = [
   ["¿Puedo reservar o pagar una consulta por Redvia?", "La plataforma apoya la coordinación comercial entre centros y especialistas. Para reservar una consulta o pagar una prestación, debes comunicarte con el centro o profesional que la presta."],
 ]
 
-export function PublicPageBody({ slug, editedBody }: { slug: PageSlug; editedBody?: string }) {
-  if (slug === "contacto") {
-    return <div className="grid items-start gap-8 lg:grid-cols-[1.3fr_.7fr]">
-      <div className="surface p-5 sm:p-8">
-        <h2 className="mb-5 text-xl font-extrabold">Envíanos un mensaje</h2>
-        {editedBody && <p className="mb-5 whitespace-pre-line leading-7 text-muted">{editedBody}</p>}
+function FaqPage({ title, summary, body }: PageCopy) {
+  return <section className="shell marketing-section faq-layout">
+    <div>
+      <p className="marketing-kicker">Centro de ayuda</p>
+      <h1 className="marketing-title">{title}</h1>
+      <p className="marketing-lede">{summary}</p>
+      <TextLink href="/contacto">Hacer otra consulta</TextLink>
+    </div>
+    {body ? <div className="marketing-article whitespace-pre-line">{body}</div> :
+      <div className="marketing-accordion">
+        {faqs.map(([question, answer]) => <details key={question} name="preguntas">
+          <summary><span>{question}</span><ChevronDown size={20} aria-hidden="true" /></summary><p>{answer}</p>
+        </details>)}
+      </div>}
+  </section>
+}
+
+function ContactPage({ title, summary, body }: PageCopy) {
+  return <section className="marketing-contact">
+    <div className="shell contact-layout">
+      <div className="contact-intro">
+        <p className="marketing-kicker">Contacto</p>
+        <h1 className="marketing-title">{title}</h1>
+        <p className="marketing-lede">{summary}</p>
+        <p className="contact-location"><MapPin size={18} aria-hidden="true" /> Región de Valparaíso, Chile</p>
+        <div className="contact-help"><TextLink href="/preguntas-frecuentes">Preguntas frecuentes</TextLink></div>
+      </div>
+      <div className="contact-form">
+        <h2>Envíanos un mensaje</h2>
+        {body && <p className="marketing-copy whitespace-pre-line">{body}</p>}
         <ActionForm action={sendContact} submit="Enviar mensaje" captcha>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Nombre"><Input name="name" autoComplete="name" required minLength={2} maxLength={120} /></Field>
@@ -76,71 +268,20 @@ export function PublicPageBody({ slug, editedBody }: { slug: PageSlug; editedBod
           </label>
         </ActionForm>
       </div>
-      <aside className="rounded-2xl bg-[#edf6ef] p-6 sm:p-8">
-        <span className="icon-tile bg-white" aria-hidden="true"><Mail /></span>
-        <h2 className="mt-4 text-lg font-extrabold">Consultas comerciales y de la plataforma</h2>
-        <p className="mt-2 leading-7 text-muted">Usa este canal para hablar con Redvia. Las solicitudes de colaboración y propuestas también se pueden gestionar desde el portal.</p>
-        <p className="mt-5 flex items-center gap-2 text-sm font-bold text-accent"><MapPin size={17} aria-hidden="true" /> Región de Valparaíso, Chile</p>
-      </aside>
     </div>
-  }
-  if (slug === "especialidades") {
-    const groups = [...new Set(specialties.map(([, , group]) => group))]
-    return <>
-      {editedBody && <p className="mb-6 max-w-3xl whitespace-pre-line leading-7 text-muted">{editedBody}</p>}
-      <div className="grid gap-4 sm:grid-cols-2">
-        {groups.map((group) => <section key={group} className="surface p-6">
-          <h2 className="flex items-center gap-3 text-lg font-extrabold"><span className="icon-tile" aria-hidden="true"><HeartPulse /></span>{group}</h2>
-          <ul className="mt-4 grid gap-1">{specialties.filter(([, , category]) => category === group).map(([code, name]) =>
-            <li key={code}><Link className="flex items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm font-bold text-accent hover:bg-mint" href={`/oportunidades?especialidad=${code}`}>{name}<ArrowRight size={16} aria-hidden="true" /></Link></li>
-          )}</ul>
-        </section>)}
-      </div>
-    </>
-  }
-  if (editedBody) return <div className="prose-copy max-w-3xl whitespace-pre-line">{editedBody}</div>
+  </section>
+}
 
-  switch (slug) {
-    case "como-funciona":
-      return <>
-        <FeatureCards cards={[
-          { icon: ClipboardList, title: "Publica una solicitud o crea tu perfil", description: "El centro indica la especialidad que busca. El profesional registra su experiencia, disponibilidad y modalidades preferidas." },
-          { icon: ScanSearch, title: "Redvia revisa y presenta coincidencias", description: "Revisamos la compatibilidad según requisitos, especialidad, ubicación y horarios. Cada presentación requiere verificación y autorización." },
-          { icon: Handshake, title: "Acuerda los términos", description: "Las partes revisan las condiciones, intercambian propuestas y pueden dejar registrado el acuerdo y su vigencia en el portal." },
-        ]} />
-        <div className="mt-7 flex flex-wrap gap-3"><Button asChild><Link href="/registro?tipo=centro">Registrar mi centro</Link></Button><Button asChild variant="outline"><Link href="/registro?tipo=profesional">Crear perfil profesional</Link></Button></div>
-      </>
-    case "centros-medicos":
-      return <FeatureCards cards={centerCards} />
-    case "profesionales":
-      return <>
-        <FeatureCards cards={professionalCards} />
-        <section className="surface mt-6 p-6">
-          <h2 className="text-xl font-extrabold">Verificación de especialidad</h2>
-          <p className="mt-2 max-w-3xl leading-7 text-muted">Solicita la verificación con tu número de inscripción. Redvia contrasta tu nombre y especialidad con el Registro Nacional de Prestadores Individuales de Salud antes de autorizar una presentación.</p>
-          <Link className="mt-4 inline-flex items-center gap-2 text-sm font-extrabold text-accent hover:underline" href={registryUrl} target="_blank" rel="noreferrer">Consultar el registro oficial <ArrowRight size={16} aria-hidden="true" /></Link>
-        </section>
-      </>
-    case "nosotros":
-      return <div className="grid items-center gap-8 md:grid-cols-2">
-        <div>
-          <h2 className="section-title">Una red que comienza en Valparaíso</h2>
-          <p className="mt-4 leading-7 text-muted">Acompañamos al centro que busca ampliar su oferta y al especialista que quiere encontrar nuevas oportunidades de colaboración.</p>
-          <p className="mt-3 leading-7 text-muted">Revisamos la compatibilidad de cada oportunidad y ayudamos a que ambas partes definan las condiciones comerciales, ya sea para atención presencial o para telemedicina.</p>
-        </div>
-        <div className="relative aspect-[1.5] overflow-hidden rounded-2xl bg-mint">
-          <Image src="/valparaiso.webp" alt="Vista ilustrativa de los cerros y el puerto de Valparaíso" fill sizes="(max-width: 767px) 90vw, 600px" className="object-cover" />
-        </div>
-      </div>
-    case "preguntas-frecuentes":
-      return <div className="mx-auto max-w-3xl space-y-3">
-        {faqs.map(([question, answer]) => <details className="surface px-5 py-4" key={question}>
-          <summary className="cursor-pointer font-bold">{question}</summary><p className="pt-3 leading-7 text-muted">{answer}</p>
-        </details>)}
-        <Button variant="outline" asChild><Link href="/contacto">Hacer otra consulta <ArrowRight aria-hidden="true" /></Link></Button>
-      </div>
-    case "privacidad":
-      return <article className="prose-copy max-w-3xl">
+function LegalPage({ slug, title, summary, body }: Page) {
+  return <>
+    <PublicTitle label="Información legal" title={title} summary={summary} />
+    <div className="shell marketing-section legal-layout">
+      <nav aria-label="Información legal">
+        <Link href="/privacidad" aria-current={slug === "privacidad" ? "page" : undefined}>Política de privacidad</Link>
+        <Link href="/terminos" aria-current={slug === "terminos" ? "page" : undefined}>Términos de uso</Link>
+      </nav>
+      {body ? <article className="marketing-article whitespace-pre-line">{body}</article> : slug === "privacidad" ? (
+        <article className="marketing-article">
         <h2>Qué información se utiliza</h2>
         <p>Tratamos datos de identificación y contacto, perfiles institucionales y profesionales, disponibilidad, antecedentes de verificación, comunicaciones y registros de acuerdos. Los registros técnicos y de auditoría ayudan a proteger la plataforma y dar seguimiento a cambios.</p>
         <h2>Para qué se utiliza</h2>
@@ -152,8 +293,8 @@ export function PublicPageBody({ slug, editedBody }: { slug: PageSlug; editedBod
         <h2>Datos de pacientes</h2>
         <p>Utiliza la plataforma solo para información necesaria para la coordinación comercial. Evita adjuntar o ingresar fichas, datos clínicos o información de pacientes.</p>
       </article>
-    case "terminos":
-      return <article className="prose-copy max-w-3xl">
+      ) : (
+        <article className="marketing-article">
         <h2>Alcance del servicio</h2>
         <p>Redvia Salud coordina y facilita relaciones comerciales entre centros médicos y profesionales. Cada centro y profesional es responsable de las prestaciones y del cumplimiento de las obligaciones aplicables a su ejercicio.</p>
         <h2>Cuentas y autorización</h2>
@@ -163,22 +304,24 @@ export function PublicPageBody({ slug, editedBody }: { slug: PageSlug; editedBod
         <h2>Uso adecuado</h2>
         <p>Resguarda la confidencialidad de los perfiles y acuerdos. Usa la información compartida únicamente para evaluar o gestionar la colaboración correspondiente. Para consultas, utiliza nuestro <Link href="/contacto">formulario de contacto</Link>.</p>
       </article>
-  }
+      )}
+    </div>
+  </>
 }
 
-export function AudienceActions({ slug }: { slug: PageSlug }) {
-  if (slug !== "centros-medicos" && slug !== "profesionales") return null
-  return <div className="mt-7 flex flex-wrap gap-3">
-    <Button size="lg" asChild>
-      <Link href={slug === "centros-medicos" ? "/registro?tipo=centro" : "/registro?tipo=profesional"}>
-        {slug === "centros-medicos" ? "Registrar mi centro" : "Crear perfil profesional"} <ArrowRight aria-hidden="true" />
-      </Link>
-    </Button>
-    <Button size="lg" variant="outline" asChild>
-      <Link href={slug === "centros-medicos" ? "/contacto" : "/oportunidades"}>
-        {slug === "centros-medicos" ? <Building2 aria-hidden="true" /> : <Video aria-hidden="true" />}
-        {slug === "centros-medicos" ? "Contactar a Redvia" : "Ver oportunidades"}
-      </Link>
-    </Button>
-  </div>
+const pageDesigns = {
+  "como-funciona": ProcessPage,
+  "centros-medicos": CenterPage,
+  profesionales: ProfessionalPage,
+  especialidades: SpecialtiesPage,
+  nosotros: AboutPage,
+  "preguntas-frecuentes": FaqPage,
+  contacto: ContactPage,
+  privacidad: LegalPage,
+  terminos: LegalPage,
+}
+
+export function PublicPage({ page }: { page: Page }) {
+  const Design = pageDesigns[page.slug]
+  return <Design {...page} />
 }

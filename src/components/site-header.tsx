@@ -3,10 +3,8 @@
 import { ArrowUpRight, Menu, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Brand } from "@/components/brand"
-import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
 
 const navigation = [
   ["Cómo funciona", "/como-funciona"],
@@ -18,41 +16,43 @@ const navigation = [
 export function SiteHeader() {
   const pathname = usePathname()
   const [openPath, setOpenPath] = useState<string | null>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
   const open = pathname === openPath
 
-  return (
-    <header className="relative z-20 border-b border-line bg-white">
-      <div className="shell flex h-[73px] items-center justify-between gap-5">
-        <Brand />
-        <nav className="hidden items-center gap-6 lg:flex xl:gap-8" aria-label="Navegación principal">
-          {navigation.map(([label, href]) => (
-            <Link
-              key={href} href={href} aria-current={pathname === href ? "page" : undefined}
-              className={cn("whitespace-nowrap text-sm font-bold text-ink/80 hover:text-accent", pathname === href && "text-accent")}
-            >{label}</Link>
-          ))}
-        </nav>
-        <div className="hidden items-center gap-2 lg:flex">
-          <Button variant="ghost" asChild><Link href="/ingresar">Ingresar</Link></Button>
-          <Button asChild><Link href="/registro">Registrarme <ArrowUpRight aria-hidden="true" /></Link></Button>
-        </div>
-        <Button
-          type="button" className="lg:hidden" variant="outline" aria-label={open ? "Cerrar menú" : "Abrir menú"}
-          aria-expanded={open} aria-controls="navegacion-movil" onClick={() => setOpenPath(open ? null : pathname)}
-        >{open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</Button>
+  return <header className="marketing-header" onKeyDown={(event) => {
+    if (event.key === "Escape" && open) {
+      setOpenPath(null)
+      trigger.current?.focus()
+    }
+  }}>
+    <div className="shell marketing-header-inner">
+      <Brand />
+      <nav className="marketing-navigation" aria-label="Navegación principal">
+        {navigation.map(([label, href]) => (
+          <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
+        ))}
+      </nav>
+      <div className="marketing-header-actions">
+        <Link href="/ingresar" className="marketing-login">Ingresar</Link>
+        <Link href="/registro" className="marketing-button marketing-button--primary marketing-button--small">Registrarme <ArrowUpRight size={15} aria-hidden="true" /></Link>
       </div>
-      {open && (
-        <nav id="navegacion-movil" className="absolute inset-x-0 top-full border-b border-line bg-white p-5 shadow-lg lg:hidden" aria-label="Navegación móvil">
-          {navigation.map(([label, href]) => (
-            <Link key={href} href={href} onClick={() => setOpenPath(null)} aria-current={pathname === href ? "page" : undefined}
-              className="block rounded-lg px-3 py-3 font-bold hover:bg-mint">{label}</Link>
-          ))}
-          <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
-            <Button asChild variant="outline"><Link onClick={() => setOpenPath(null)} href="/ingresar">Ingresar</Link></Button>
-            <Button asChild><Link onClick={() => setOpenPath(null)} href="/registro">Registrarme</Link></Button>
-          </div>
-        </nav>
-      )}
-    </header>
-  )
+      <button
+        ref={trigger}
+        type="button" className="marketing-menu-button" aria-label={open ? "Cerrar menú" : "Abrir menú"}
+        aria-expanded={open} aria-controls="navegacion-movil" onClick={() => setOpenPath(open ? null : pathname)}
+      >{open ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</button>
+    </div>
+    <nav id="navegacion-movil" className="marketing-mobile-nav" aria-label="Navegación móvil" hidden={!open}>
+      <div className="shell">
+        {navigation.map(([label, href]) => (
+          <Link key={href} href={href} onClick={() => setOpenPath(null)} aria-current={pathname === href ? "page" : undefined}
+            className="marketing-mobile-link">{label}<ArrowUpRight size={17} aria-hidden="true" /></Link>
+        ))}
+        <div className="marketing-mobile-actions">
+          <Link onClick={() => setOpenPath(null)} href="/ingresar" className="marketing-button marketing-button--outline marketing-button--small">Ingresar</Link>
+          <Link onClick={() => setOpenPath(null)} href="/registro" className="marketing-button marketing-button--primary marketing-button--small">Registrarme</Link>
+        </div>
+      </div>
+    </nav>
+  </header>
 }

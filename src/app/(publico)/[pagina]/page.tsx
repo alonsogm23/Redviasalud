@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { cache } from "react"
-import { AudienceActions, PublicPageBody, PublicTitle } from "@/components/public-content"
+import { PublicPage } from "@/components/public-content"
 import { pages, type PageSlug } from "@/lib/content"
 import { publicClient } from "@/lib/supabase/server"
 
@@ -22,8 +22,5 @@ export async function generateMetadata({ params }: { params: Promise<{ pagina: s
 
 export default async function CorporatePage({ params }: { params: Promise<{ pagina: string }> }) {
   const page = await findPage((await params).pagina)
-  return <>
-    <PublicTitle title={page.title} summary={page.summary}><AudienceActions slug={page.slug} /></PublicTitle>
-    <section className="shell py-10 sm:py-15"><PublicPageBody slug={page.slug} editedBody={"body" in page ? String(page.body ?? "") : undefined} /></section>
-  </>
+  return <PublicPage page={{ ...page, body: "body" in page ? String(page.body ?? "") : undefined }} />
 }
