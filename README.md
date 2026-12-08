@@ -4,7 +4,11 @@ Redvia Salud coordina acuerdos comerciales entre centros médicos y especialista
 
 ## Vista navegable
 
-[Abrir Redvia Salud en GitHub Pages](https://alonsogm23.github.io/Redviasalud/) · [Archivo HTML](docs/index.html)
+![Portada de Redvia Salud en la vista HTML](docs/vista-portada.webp)
+
+[Archivo HTML de la plataforma](docs/index.html)
+
+Para publicar la vista como sitio, configura la rama `main` y la carpeta `/docs` como origen en GitHub Pages. [Configuración de GitHub Pages](https://github.com/alonsogm23/Redviasalud/settings/pages)
 
 La vista de revisión incluye el sitio público y los portales de centros, profesionales y administración. Las operaciones que guardan datos se realizan en la aplicación conectada.
 
