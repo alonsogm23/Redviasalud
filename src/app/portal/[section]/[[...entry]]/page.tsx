@@ -1,3 +1,5 @@
+import { Connections, OnlineAgenda, StaffSettings, WeeklyAvailability } from "@/components/portal/operations"
+import { FinanceDetail, FinancePage } from "@/components/portal/finance"
 import { notFound } from "next/navigation"
 import { ProfessionalInvitations, ProfessionalOpportunities, RequestDetail, Requests } from "@/components/portal/opportunities"
 import { BusinessStats, NotificationsPage } from "@/components/portal/overview"
@@ -23,7 +25,12 @@ export default async function PortalSection({
   if (section === "centros" && staff) return id ? <StaffCenterDetail session={session} id={id} /> : <CenterDirectory session={session} params={filters} />
   if (section === "profesionales" && staff) return id ? <StaffProfessionalDetail session={session} id={id} /> : <ProfessionalDirectory session={session} params={filters} />
   if (section === "crm" && staff) return id ? <CrmDetail session={session} id={id} /> : <CrmPage session={session} params={filters} />
+  if (section === "finanzas" && role !== "commercial") return id ? <FinanceDetail session={session} id={id} /> : <FinancePage session={session} params={filters} />
   if (id) notFound()
+  if (section === "agenda" && !staff) return <OnlineAgenda session={session} />
+  if (section === "disponibilidad" && role === "professional") return <WeeklyAvailability session={session} />
+  if (section === "configuracion" && staff) return <StaffSettings session={session} />
+  if (section === "conexiones" && staff) return <Connections session={session} params={filters} />
   if (section === "notificaciones") return <NotificationsPage session={session} />
   if (section === "preferencias") return <PreferencesPage session={session} />
   if (section === "perfil" && role === "center") return <CenterProfile session={session} params={filters} />

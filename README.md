@@ -16,7 +16,7 @@ La rama `rediseno-sitio-publico` incluye [capturas y comparaciones del rediseño
 
 Para publicar la vista como sitio, configura la rama `main` y la carpeta `/docs` como origen en GitHub Pages. [Configuración de GitHub Pages](https://github.com/alonsogm23/Redviasalud/settings/pages)
 
-La vista de revisión incluye el sitio público y los portales de centros, profesionales y administración. Las operaciones que guardan datos se realizan en la aplicación conectada.
+La vista de revisión muestra el sitio público. El acceso a los portales y los formularios operativos requiere la aplicación Next.js conectada. Las operaciones que guardan datos se realizan en la aplicación conectada.
 
 ## Desarrollo local
 

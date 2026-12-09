@@ -5,5 +5,5 @@ import { productionDeployment, siteUrl } from "@/lib/env"
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = siteUrl()
   if (!productionDeployment() || !origin) return []
-  return ["", "/oportunidades", ...Object.keys(pages).map((slug) => `/${slug}`)].map((path) => ({ url: `${origin}${path || "/"}` }))
+  return ["", "/interes/centro", "/interes/especialista", "/oportunidades", ...Object.keys(pages).map((slug) => `/${slug}`)].map((path) => ({ url: `${origin}${path || "/"}` }))
 }

@@ -120,7 +120,7 @@ select is((select score from public.opportunity_matches(current_setting('redvia_
 do $$ begin
   perform set_config('redvia_test.introduction', public.invite_professional(current_setting('redvia_test.opportunity')::uuid,
     '00000000-0000-4000-8000-000000000003')::text, true);
-  perform set_config('redvia_test.terms', '{"collaboration_kind":"jornadas","fee_clp":42000,"commission_kind":"percent","commission_value":8,"center_share":25,"professional_share":67,"redvia_share":8,"payment_terms":"Pagos mensuales por transferencia","start_date":"2027-03-01","end_date":"2027-09-30","notes":"Condiciones de prueba"}', true);
+  perform set_config('redvia_test.terms', ('{"collaboration_kind":"jornadas","fee_clp":42000,"commission_kind":"percent","commission_value":8,"center_share":25,"professional_share":67,"redvia_share":8,"payment_terms":"Pagos mensuales por transferencia","notes":"Condiciones de prueba"}'::jsonb || jsonb_build_object('start_date',current_date-200,'end_date',current_date+200))::text, true);
 end; $$;
 select throws_ok($$select public.approve_introduction(current_setting('redvia_test.introduction')::uuid)$$,'P0001','CONSENT_REQUIRED',
   'Redvia no puede aprobar antes del consentimiento');
@@ -223,6 +223,46 @@ select lives_ok($$select public.add_crm_activity((select id from public.crm_reco
   'reminder','Revisar el acuerdo con el centro test',(now() at time zone 'America/Santiago')::date)$$,'Comercial registra recordatorios');
 select is((select count(*) from public.audit_events),0::bigint,'Comercial no lee la auditoría global');
 
+-- Exercise business settlement rules on a multi-month synthetic agreement.
+select lives_ok($$select public.transition_agreement(current_setting('redvia_test.agreement')::uuid,'active')$$,'Activar acuerdo con su documento firmado');
+select throws_ok($$select public.set_billing_terms(current_setting('redvia_test.agreement')::uuid,current_date,1000,'none',0,50,null,'Anexo')$$,'42501','FORBIDDEN','El equipo comercial no cambia condiciones financieras');
+reset role;
+update public.agreements set activated_at=now()-interval '4 months' where id=current_setting('redvia_test.agreement')::uuid;
+do $$ begin perform set_config('redvia_test.period',date_trunc('month',now() at time zone 'America/Santiago')::date::text,true); end $$;
+set local role authenticated;
+set local "request.jwt.claims"='{"sub":"00000000-0000-4000-8000-000000000006","role":"authenticated","aal":"aal2"}';
+do $$
+declare a uuid:=current_setting('redvia_test.agreement')::uuid; m date:=current_setting('redvia_test.period')::date;
+begin
+  perform public.set_billing_terms(a,(m-interval '3 months')::date,1000,'shares',0,30,60,'Anexo reparto');
+  perform public.set_billing_terms(a,(m-interval '2 months')::date,1000,'fixed_visit',20,30,null,'Anexo comisión por consulta');
+  perform public.set_billing_terms(a,(m-interval '1 month')::date,1000,'fixed_month',100,30,null,'Anexo fijo mensual');
+  perform public.set_billing_terms(a,m,1000,'percent',10,30,null,'Anexo porcentual');
+end $$;
+select throws_ok($$select public.set_billing_terms(current_setting('redvia_test.agreement')::uuid,current_setting('redvia_test.period')::date,1000,'shares',10,30,60,'Inválido')$$,'23514',null,'Un reparto explícito no puede añadir otra comisión');
+select throws_ok($$select public.record_month(current_setting('redvia_test.agreement')::uuid,(current_setting('redvia_test.period')::date-interval '1 month')::date,0)$$,'P0001','COMMISSION_EXCEEDS_TOTAL','Una comisión fija no produce saldos negativos');
+do $$
+declare a uuid:=current_setting('redvia_test.agreement')::uuid; m date:=current_setting('redvia_test.period')::date;
+begin
+  perform public.record_month(a,(m-interval '3 months')::date,5);
+  perform public.record_month(a,(m-interval '2 months')::date,5);
+  perform public.record_month(a,(m-interval '1 month')::date,5);
+  perform set_config('redvia_test.month_id',public.record_month(a,m,5)::text,true);
+end $$;
+select is((select array_agg(redvia_clp order by period) from public.finance_report() where agreement_id=current_setting('redvia_test.agreement')::uuid),array[500,100,100,500]::bigint[],'Cuatro modelos calculan una sola comisión');
+select is((select center_clp from public.finance_report() where id=current_setting('redvia_test.month_id')::uuid),1350::bigint,'El reparto porcentual se calcula sobre el saldo tras la comisión');
+select throws_ok($$select public.record_month(current_setting('redvia_test.agreement')::uuid,current_setting('redvia_test.period')::date,4,0)$$,'P0001','LOCKED_PERIOD','Dos editores no sobrescriben el mismo mes');
+select throws_ok($$select public.set_billing_terms(current_setting('redvia_test.agreement')::uuid,current_setting('redvia_test.period')::date,2000,'none',0,10,null,'Nuevo anexo')$$,'P0001','LOCKED_PERIOD','La liquidación conserva el arancel utilizado');
+select lives_ok($$select public.approve_month(current_setting('redvia_test.month_id')::uuid,1)$$,'Una liquidación revisada pasa a cobro');
+select lives_ok($$select public.record_payment(current_setting('redvia_test.month_id')::uuid,'redvia',500,current_setting('redvia_test.period')::date,'Ref A')$$,'Registra pago de la comisión');
+select lives_ok($$select public.record_payment(current_setting('redvia_test.month_id')::uuid,'redvia',500,current_setting('redvia_test.period')::date,'ref a')$$,'Una transferencia repetida es idempotente');
+select throws_ok($$select public.record_payment(current_setting('redvia_test.month_id')::uuid,'redvia',1,current_setting('redvia_test.period')::date,'Ref B')$$,'P0001','PAYMENT_AMOUNT','No se excede lo debido a una parte');
+select is((select paid_clp from public.finance_report() where id=current_setting('redvia_test.month_id')::uuid),500::bigint,'El historial contabiliza el pago una sola vez');
+set local "request.jwt.claims"='{"sub":"00000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
+select is((select count(*) from public.finance_report() where agreement_id=current_setting('redvia_test.agreement')::uuid),0::bigint,'Otro centro no ve el reporte');
+select is((select count(*) from public.finance_payments where settlement_id=current_setting('redvia_test.month_id')::uuid),0::bigint,'Otro centro no ve pagos');
+select throws_ok($$select public.record_month(current_setting('redvia_test.agreement')::uuid,current_setting('redvia_test.period')::date,1)$$,'42501','FORBIDDEN','Otro centro no declara actividad');
+
 set local "request.jwt.claims" = '{"sub":"00000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}';
 select lives_ok($$select public.set_introduction_consent(current_setting('redvia_test.introduction')::uuid,false)$$,'Profesional puede revocar presentación');
 select throws_ok($$select public.post_proposal_message(current_setting('redvia_test.proposal')::uuid,'Mensaje tras revocación')$$,
@@ -233,6 +273,7 @@ select is((select professional_name from public.proposal_contexts(array[current_
   'El centro deja de ver el nombre en el contexto de la propuesta');
 select is((select count(*) from public.agreements where proposal_id = current_setting('redvia_test.proposal')::uuid),1::bigint,
   'La revocación preserva los registros comerciales acordados');
+select is((select professional_id from public.finance_report() where id=current_setting('redvia_test.month_id')::uuid),null,'Finanzas respeta la revocación de la presentación');
 
 reset role;
 select ok((select count(*) > 0 from private.notification_outbox q join public.notifications n on n.id = q.notification_id

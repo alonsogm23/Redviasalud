@@ -50,6 +50,7 @@ export type ProposalContext = {
   professional_name: string | null; modality: string; can_edit: boolean; can_issue: boolean;
 }
 export type Terms = {
+  schedule?: string[] | null;
   proposal_id: string; revision: number; offered_at: string; collaboration_kind: string; fee_clp: number | null;
   commission_kind: string; commission_value: number | null; center_share: number | null;
   professional_share: number | null; redvia_share: number | null; payment_terms: string; notes: string;

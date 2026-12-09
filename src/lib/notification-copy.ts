@@ -1,4 +1,8 @@
 export const eventLabels: Record<string, string> = {
+  web_interest_received: "Nuevo interés en telemedicina",
+  prospect_created: "Prospecto creado",
+  prospect_registered: "Prospecto vinculado a una cuenta",
+  business_invited: "Invitación voluntaria registrada",
   profile_saved: "Perfil profesional actualizado",
   center_saved: "Perfil institucional actualizado",
   verification_requested: "Verificación solicitada",
@@ -47,7 +51,7 @@ export function notificationDestination(kind: string, role: string) {
   if (kind.startsWith("proposal_")) return "/portal/propuestas"
   if (kind.startsWith("agreement_")) return "/portal/acuerdos"
   if (kind.startsWith("verification_") && role === "professional") return "/portal/perfil"
-  if (kind === "crm_reminder_due") return "/portal/crm"
+  if (kind === "web_interest_received" || kind === "crm_reminder_due") return "/portal/crm"
   if (kind === "contact_received") return "/portal/contactos"
   if (kind.startsWith("opportunity_") || kind === "introduction_approved" && role === "center") return "/portal/solicitudes"
   if (role === "professional") return "/portal/invitaciones"

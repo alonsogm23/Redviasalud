@@ -34,7 +34,6 @@ export function SiteHeader() {
       </nav>
       <div className="marketing-header-actions">
         <Link href="/ingresar" className="marketing-login">Ingresar</Link>
-        <Link href="/registro" className="marketing-button marketing-button--outline marketing-button--small">Crear cuenta</Link>
       </div>
       <button
         ref={trigger}
@@ -50,7 +49,6 @@ export function SiteHeader() {
         ))}
         <div className="marketing-mobile-actions">
           <Link onClick={() => setOpenPath(null)} href="/ingresar" className="marketing-button marketing-button--outline marketing-button--small">Ingresar</Link>
-          <Link onClick={() => setOpenPath(null)} href="/registro" className="marketing-button marketing-button--outline marketing-button--small">Crear cuenta</Link>
         </div>
       </div>
     </nav>

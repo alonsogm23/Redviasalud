@@ -1,11 +1,12 @@
+import { AgreementFinance } from "./finance"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Download, FileText } from "lucide-react"
 import { ActionForm } from "@/components/action-form"
 import { Button } from "@/components/ui/button"
-import { Field, Input, Select, TextArea } from "@/components/ui/fields"
+import { CheckGroup, Field, Input, Select, TextArea } from "@/components/ui/fields"
 import {
-  collaboration, collaborationLabel, date, dateOnly, modalityLabel, money, specialtyLabel, statusLabel,
+  shifts, collaboration, collaborationLabel, date, dateOnly, modalityLabel, money, specialtyLabel, statusLabel,
 } from "@/lib/catalog"
 import { portalAction, uploadAgreementDocument } from "@/lib/portal-actions"
 import type { Agreement, AgreementDocument, Proposal, ProposalContext, ProposalMessage, Terms, TimelineEvent } from "@/lib/portal-data"
@@ -14,8 +15,8 @@ import type { Params } from "@/components/portal/profiles"
 import { DetailGrid, Empty, PageHeader, Pagination, Panel, QuickAction, RecordLink, Status, Timeline, pageIndex } from "@/components/portal/shared"
 
 const percent = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 2 })
-export function TermsForm({ id, intent, kind, current }: {
-  id: string; intent: "proposal_issue" | "proposal_counter"; kind?: string; current?: Terms;
+export function TermsForm({ id, intent, kind, current, schedule }: {
+  id: string; intent: "proposal_issue" | "proposal_counter"; kind?: string; current?: Terms; schedule?: string[];
 }) {
   return <ActionForm className="mt-4" action={portalAction.bind(null, intent)} submit={intent === "proposal_issue" ? "Enviar propuesta" : "Enviar contrapropuesta"}>
     <input type="hidden" name="id" value={id} />
@@ -36,6 +37,7 @@ export function TermsForm({ id, intent, kind, current }: {
       <Field label="Inicio de vigencia"><Input name="start_date" type="date" defaultValue={current?.start_date} required /></Field>
       <Field label="Fin de vigencia (opcional)"><Input name="end_date" type="date" defaultValue={current?.end_date ?? ""} /></Field>
     </div>
+    <CheckGroup name="schedule" legend="Bloques propuestos" choices={shifts} selected={current?.schedule ?? schedule} />
     <Field label="Condiciones de pago"><TextArea name="payment_terms" defaultValue={current?.payment_terms} minLength={5} maxLength={1800} required /></Field>
     <Field label="Condiciones adicionales"><TextArea name="notes" defaultValue={current?.notes} maxLength={1500} /></Field>
   </ActionForm>
@@ -47,6 +49,7 @@ function TermsSummary({ terms }: { terms: Terms }) {
     money.format(terms.commission_value ?? 0) : formatPct(terms.commission_value)
   return <>
     <DetailGrid values={[
+      ["Bloques pactados", terms.schedule?.map(slot => Object.fromEntries(shifts)[slot]).join(", ") || "A coordinar"],
       ["Forma de colaboración", collaborationLabel[terms.collaboration_kind]],
       ["Arancel de consulta", terms.fee_clp === null ? "Sin arancel registrado" : money.format(terms.fee_clp)],
       ["Comisión", commission],
@@ -241,5 +244,6 @@ export async function AgreementDetail({ session, id }: { session: PortalSession;
         </Panel>}
       </div>
     </div>
+    {agreement.activated_at && session.role !== "commercial" && <AgreementFinance session={session} agreement={agreement} terms={terms} editable={Boolean(context?.can_edit)} />}
   </>
 }

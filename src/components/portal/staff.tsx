@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { relationships, ProspectTools, Enquiries } from "./prospects"
 import { notFound } from "next/navigation"
 import { ArrowRight, ExternalLink, Search } from "lucide-react"
 import { ActionForm } from "@/components/action-form"
@@ -8,7 +9,7 @@ import { date, dateOnly, dateTime, modalityLabel, regionLabel, regions, registry
 import { contactTopics, pages, type PageSlug } from "@/lib/content"
 import { portalAction } from "@/lib/portal-actions"
 import { eventLabels } from "@/lib/notification-copy"
-import type { Center, ContactMessage, CrmActivity, CrmRecord, EditorPage, Professional, Verification } from "@/lib/portal-data"
+import type { Center, ContactMessage, CrmActivity, EditorPage, Professional, Verification } from "@/lib/portal-data"
 import { checked, type PortalSession } from "@/lib/portal-session"
 import { ProfessionalDetails, specialtyChoices, type Params } from "@/components/portal/profiles"
 import { DetailGrid, Empty, PageHeader, Pagination, Panel, QuickAction, RecordLink, Status, pageIndex } from "@/components/portal/shared"
@@ -169,50 +170,48 @@ export async function StaffProfessionalDetail({ session, id }: { session: Portal
   </>
 }
 
-async function crmRecordNames({ client }: PortalSession, records: CrmRecord[]) {
-  const ids = records.flatMap((record) => record.center_id ? [record.center_id] : [])
-  const people = records.flatMap((record) => record.professional_id ? [record.professional_id] : [])
-  const [centers, professionals] = await Promise.all([
-    ids.length ? client.from("centers").select("id,name").in("id", ids) : null,
-    people.length ? client.from("professional_profiles").select("user_id,full_name").in("user_id", people) : null,
-  ])
-  return new Map<string, string>([
-    ...(centers ? checked(centers) ?? [] : []).map((row) => [row.id, row.name] as [string, string]),
-    ...(professionals ? checked(professionals) ?? [] : []).map((row) => [row.user_id, row.full_name] as [string, string]),
-  ])
+type DirectoryRecord = {
+  id: string; name: string; kind: string; relationship: string; email: string; source: string; obtained_on: string | null;
+  stage: string; assigned_to: string | null; center_id: string | null; professional_id: string | null;
+  contact_name: string; contact_channel: string; next_action: string | null; due_date: string | null;
 }
 
 export async function CrmPage({ session, params }: { session: PortalSession; params: Params }) {
   const stage = matchesParam(params.estado, stages)
+  const relationship = matchesParam(params.vinculo, Object.keys(relationships))
+  const search = searchText(params.buscar)
   const page = pageIndex(params.pagina)
   const size = 20
-  let query = session.client.from("crm_records").select("*", { count: "exact" }).order("updated_at", { ascending: false }).range(page * size, (page + 1) * size - 1)
-  if (stage) query = query.eq("stage", stage)
-  const [result, owners] = await Promise.all([query, session.client.rpc("list_staff")])
-  const records = (checked(result) ?? []) as CrmRecord[]
-  const names = await crmRecordNames(session, records)
-  const assignable = new Map(((checked(owners) ?? []) as { id: string; display_name: string }[]).map((row) => [row.id, row.display_name]))
+  const [result, owners] = await Promise.all([
+    session.client.rpc("crm_directory", { p_stage: stage || null, p_relationship: relationship || null, p_search: search }, { count: "exact" }).range(page * size, (page + 1) * size - 1),
+    session.client.rpc("list_staff"),
+  ])
+  const records = (checked(result) ?? []) as DirectoryRecord[]
+  const team = new Map(((checked(owners) ?? []) as { id: string; display_name: string }[]).map(row => [row.id, row.display_name]))
+  const filters = { buscar: search, estado: stage, vinculo: relationship }
   return <>
-    <PageHeader title="CRM comercial" description="Organiza los contactos de centros y profesionales, asigna responsables y registra el historial de actividades." />
+    <PageHeader title="CRM comercial" description="Desde el primer interés en telemedicina hasta el acuerdo. Consulta cada contacto, su responsable y el próximo paso."
+      actions={session.admin && <Button asChild variant="outline"><a href={listPath("/portal/exportaciones/crm", filters)}>Exportar selección</a></Button>} />
+    <ProspectTools />
     <form className="mb-5 flex flex-wrap items-end gap-3" action="/portal/crm">
-      <Field label="Etapa"><Select name="estado" choices={stages.map((value) => [value, statusLabel[value]])} defaultValue={stage} placeholder="Todas" /></Field>
+      <Field label="Nombre o correo"><Input name="buscar" defaultValue={search} maxLength={100} /></Field>
+      <Field label="Relación"><Select name="vinculo" choices={Object.entries(relationships)} defaultValue={relationship} placeholder="Todas" /></Field>
+      <Field label="Etapa"><Select name="estado" choices={stages.map(value => [value, statusLabel[value]])} defaultValue={stage} placeholder="Todas" /></Field>
       <Button type="submit" variant="outline">Filtrar</Button>
     </form>
-    {records.length ? <div className="surface divide-y divide-line">{records.map((item) =>
-      <RecordLink key={item.id} href={`/portal/crm/${item.id}`} title={names.get(item.center_id ?? item.professional_id ?? "") ?? "Ficha comercial"}
-        meta={`${item.center_id ? "Centro médico" : "Profesional"} · ${assignable.get(item.assigned_to ?? "") ?? "Sin responsable"}`}
-        status={<Status value={item.stage} />} />,
-    )}</div> : <Empty title="No hay fichas comerciales en esta etapa">Se crea una ficha comercial cuando el centro o profesional registra su perfil.</Empty>}
-    <Pagination path={listPath("/portal/crm", { estado: stage })} count={result.count ?? 0} index={page} size={size} />
+    {records.length ? <div className="surface divide-y divide-line">{records.map(item =>
+      <RecordLink key={item.id} href={"/portal/crm/" + item.id} title={item.name} meta={[item.kind === "center" ? "Centro médico" : "Especialista", relationships[item.relationship], team.get(item.assigned_to ?? "") ?? "Sin responsable",
+        item.next_action && item.due_date ? dateOnly(item.due_date) + " · " + item.next_action : ""].filter(Boolean).join(" · ")} status={<Status value={item.stage} />} />)}</div> :
+      <Empty title="No hay contactos con estos filtros">Puedes crear una ficha o consultar los contactos recibidos desde la web.</Empty>}
+    <Pagination path={listPath("/portal/crm", filters)} count={result.count ?? 0} index={page} size={size} />
   </>
 }
 
 export async function CrmDetail({ session, id }: { session: PortalSession; id: string }) {
   const { client } = session
-  const record = checked(await client.from("crm_records").select("*").eq("id", id).maybeSingle()) as CrmRecord | null
+  const record = checked(await client.rpc("crm_directory").eq("id", id).maybeSingle()) as DirectoryRecord | null
   if (!record) notFound()
-  const [names, items, team] = await Promise.all([
-    crmRecordNames(session, [record]),
+  const [items, team] = await Promise.all([
     client.from("crm_activities").select("*").eq("record_id", id).order("created_at", { ascending: false }).limit(100),
     client.rpc("list_staff"),
   ])
@@ -221,9 +220,11 @@ export async function CrmDetail({ session, id }: { session: PortalSession; id: s
   const teamNames = new Map(assignable.map((row) => [row.id, row.display_name]))
   const parent = record.center_id ? `/portal/centros/${record.center_id}` : `/portal/profesionales/${record.professional_id}`
   return <>
-    <PageHeader title={names.get(record.center_id ?? record.professional_id ?? "") ?? "Ficha comercial"} description={record.center_id ? "Centro médico" : "Profesional"} back={["/portal/crm", "Volver al CRM"]}
-      actions={<Button asChild variant="outline"><Link href={parent}>Ver directorio <ArrowRight aria-hidden="true" /></Link></Button>} />
+    <PageHeader title={record.name} description={(record.kind === "center" ? "Centro médico" : "Especialista") + " · " + relationships[record.relationship]} back={["/portal/crm", "Volver al CRM"]}
+      actions={record.relationship !== "prospect" && <Button asChild variant="outline"><Link href={parent}>Ver directorio <ArrowRight aria-hidden="true" /></Link></Button>} />
     <div className="grid items-start gap-5 lg:grid-cols-2">
+      <Panel title="Origen del contacto" className="lg:col-span-2"><DetailGrid values={[["Correo", record.email], ["Fuente", record.source], ["Fecha de obtención", record.obtained_on ? dateOnly(record.obtained_on) : "Registro en el portal"], ["Próxima acción", record.next_action ?? "Sin programar"]]} /></Panel>
+      <Enquiries session={session} id={id} prospect={record.relationship === "prospect"} />
       <Panel title="Seguimiento comercial">
         <ActionForm action={portalAction.bind(null, "crm_update")} submit="Guardar ficha comercial">
           <input type="hidden" name="id" value={id} />

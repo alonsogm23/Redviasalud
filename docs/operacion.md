@@ -14,7 +14,7 @@ Configura los valores requeridos en Vercel y en Supabase. Los archivos con clave
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | API y clave publicable del proyecto correspondiente. |
 | `SUPABASE_SECRET_KEY` | Clave de servidor para registrar contactos y procesar la cola. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Claves del widget. El servidor valida el token y su hostname para el formulario de contacto. |
-| `RESEND_API_KEY`, `REDVIA_MAIL_FROM` | Credencial y remitente del correo de actividad. Verifica el dominio del remitente en Resend. |
+| `RESEND_API_KEY`, `REDVIA_MAIL_FROM` | Credencial y remitente del correo de actividad. Configura además REDVIA_LEADS_TO con el buzón comercial. Verifica el dominio del remitente en Resend. |
 | `CRON_SECRET` | Bearer secreto para el programador que llama a `/api/cron/notificaciones`. |
 | `SENTRY_DSN` | Proyecto de monitoreo de errores de servidor, opcional en desarrollo. |
 
@@ -29,15 +29,25 @@ Configura los valores requeridos en Vercel y en Supabase. Los archivos con clave
 
 ## Personal de Redvia
 
-El alta se hace desde una cuenta ya registrada y con correo confirmado. Un operador autorizado selecciona su UUID en Auth Users y asigna `admin` o `commercial` a ese UUID en el SQL Editor del proyecto correspondiente.
+El alta se hace desde una cuenta ya registrada y con correo confirmado. Un operador autorizado selecciona su UUID en Auth Users y asigna el primer rol `admin` a ese UUID en el SQL Editor del proyecto correspondiente.
 
 ```sql
 update public.profiles
-set role = 'commercial'
+set role = 'admin'
 where id = '<UUID verificado de la cuenta>'::uuid;
 ```
 
 Verifica que se actualizó una cuenta. El usuario inicia sesión y enrola TOTP en la pantalla de seguridad. Las funciones internas exigen MFA en la base de datos. La recuperación de un segundo factor del personal requiere un proceso de verificación de identidad por la administración de la organización antes de modificar métodos de autenticación en Supabase.
+
+Para las siguientes altas, utiliza Configuración del portal administrativo. El trabajador acepta con correo confirmado y segundo factor. Desde esa misma pantalla puedes cambiar o revocar permisos.
+
+## Captación y seguimiento
+
+Los formularios /interes/centro y /interes/especialista guardan el consentimiento, el contacto, la consulta y el aviso pendiente en una transacción. El CRM reúne envíos por correo normalizado y tipo de contacto. Suprime reintentos idénticos durante siete días. El cron entrega al buzón REDVIA_LEADS_TO un enlace privado a la ficha. Si el proveedor falla, el aviso queda pendiente. Tras ocho intentos, administración puede reactivarlo desde la ficha. El registro voluntario con identidad confirmada conserva actividades y responsable.
+
+Se probó Supabase local con cuentas sintéticas, Turnstile simulado y entrega en Mailpit. GitHub Pages sirve la revisión estática. Supabase alojado, Vercel, dominio propio, Turnstile real, Resend, SMTP, cron productivo y Sentry requieren verificación con las cuentas de la organización. Para habilitar el servicio, aplica las migraciones al proyecto correcto y valida ambos envíos desde el dominio final, incluida la recepción en el buzón comercial.
+
+Respalda PostgreSQL y los objetos del bucket privado por separado. Ensaya la restauración en un proyecto aislado y verifica un acuerdo y su PDF antes de dar el respaldo por recuperable.
 
 ## Verificación profesional
 

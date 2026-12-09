@@ -612,3 +612,10 @@
     scroll-behavior: auto !important;
   }
 }
+
+.home-actions .marketing-button { white-space: normal; text-align: left; }
+.lead-note { margin-top: 1.2rem; color: var(--marketing-teal); font-weight: 700; }
+.lead-specialties summary { color: var(--marketing-teal); font-weight: 700; cursor: pointer; }
+.lead-specialties[open] summary { margin-bottom: .75rem; }
+.lead-confirmation { display: grid; align-content: center; gap: .8rem; min-height: 15rem; }
+.lead-confirmation > svg { color: var(--marketing-teal); }
