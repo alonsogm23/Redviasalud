@@ -1,3 +1,4 @@
+import { PendingWork, TeamInvitation } from "./operations"
 import Link from "next/link"
 import { Activity, ArrowRight, Bell, Building2, ClipboardList, Handshake, Stethoscope } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -71,6 +72,8 @@ export async function Overview({ session }: { session: PortalSession }) {
     <PageHeader title={`Hola, ${firstName}`} description={staff ? "Gestiona las búsquedas, presentaciones y acuerdos de Redvia Salud." : "Consulta la actividad reciente y las colaboraciones de tu cuenta."} actions={
       <Button asChild><Link href={next}>{staff ? "Revisar solicitudes" : isCenter ? "Crear solicitud" : "Explorar oportunidades"} <ArrowRight aria-hidden="true" /></Link></Button>
     } />
+    {!staff && <TeamInvitation session={session} />}
+    <PendingWork session={session} />
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       {metrics.map(([label, value, icon]) => <Metric key={label} label={label} value={value} icon={icon} />)}
     </div>

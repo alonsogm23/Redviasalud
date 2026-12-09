@@ -21,6 +21,11 @@ export function siteUrl() {
   return process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"
 }
 
+export function leadIsConfigured() {
+  return Boolean(publicSupabase() && siteUrl() && process.env.SUPABASE_SECRET_KEY &&
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET_KEY)
+}
+
 export function authIsConfigured() {
   return Boolean(publicSupabase() && siteUrl() && (!productionDeployment() || process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY))
 }

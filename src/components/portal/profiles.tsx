@@ -69,14 +69,15 @@ export async function ProfessionalProfile({ session }: { session: PortalSession 
     <div className="grid items-start gap-5 xl:grid-cols-[1.4fr_.9fr]">
       <Panel title="Datos profesionales">
         <ActionForm action={portalAction.bind(null, "professional_save")} submit="Guardar perfil">
+          {current && <input type="hidden" name="existing" value="true" />}
           <div className="grid gap-4 sm:grid-cols-[1fr_.55fr]">
             <Field label="Nombre completo"><Input name="full_name" autoComplete="name" defaultValue={current?.full_name ?? profile.display_name} minLength={3} maxLength={120} required /></Field>
             <Field label="Años de experiencia"><Input name="years" type="number" defaultValue={current?.years_experience ?? 0} min={0} max={80} required /></Field>
           </div>
           <PlaceFields region={current?.region} commune={current?.commune} />
-          <CheckGroup name="modalities" legend="Modalidades de atención" choices={modalities} selected={current?.modalities} />
+          <CheckGroup name="modalities" legend="Modalidades de atención" choices={modalities} selected={current?.modalities ?? ["telemedicina"]} />
           <CheckGroup name="specialties" legend="Especialidades (hasta 12)" choices={specialtyChoices} selected={selection} />
-          <CheckGroup name="availability" legend="Disponibilidad semanal" choices={shifts} selected={current?.availability} />
+          {current ? <Link href="/portal/disponibilidad" className="text-sm font-bold text-accent underline">Editar disponibilidad semanal</Link> : <details><summary className="cursor-pointer text-sm font-bold">Disponibilidad semanal inicial (opcional)</summary><CheckGroup name="availability" legend="Bloques disponibles" choices={shifts} /></details>}
           <CheckGroup name="preferences" legend="Preferencias de colaboración" choices={collaboration} selected={current?.preferences} />
           <Field label="Experiencia y presentación" hint="Este texto queda visible para tu cuenta y el equipo autorizado de Redvia.">
             <TextArea name="bio" defaultValue={current?.bio} maxLength={1800} />

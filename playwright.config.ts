@@ -4,6 +4,12 @@ import { defineConfig, devices } from "@playwright/test"
 
 if (existsSync(".env.local")) loadEnvFile(".env.local")
 
+const local = process.env.REDVIA_TEST_SUPABASE === "1"
+const localMail = {
+  CRON_SECRET: "synthetic-local-cron", RESEND_API_KEY: "synthetic-mail-key", REDVIA_MAIL_FROM: "avisos@example.test",
+  REDVIA_LEADS_TO: "equipo-redvia@example.test", NEXT_PUBLIC_TURNSTILE_SITE_KEY: "synthetic-widget-site", TURNSTILE_SECRET_KEY: "synthetic-widget-secret",
+  NODE_OPTIONS: [process.env.NODE_OPTIONS, "--require=" + process.cwd() + "/tests/support/local-providers.cjs"].filter(Boolean).join(" "),
+}
 const baseURL = "http://localhost:3000"
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
 
@@ -23,7 +29,8 @@ export default defineConfig({
   webServer: {
     command: "npm run dev -- --port 3000",
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    env: local ? localMail : undefined,
+    reuseExistingServer: !local && !process.env.CI,
     timeout: 90_000,
   },
 })

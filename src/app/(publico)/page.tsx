@@ -21,8 +21,8 @@ export default function Home() {
             Conectamos a tu centro médico con especialistas que atienden online desde otras regiones de Chile. Redvia coordina la búsqueda y las condiciones de colaboración.
           </p>
           <div className="home-actions">
-            <MarketingLink href="/centros-medicos">Encontrar especialistas</MarketingLink>
-            <MarketingLink href="/oportunidades" variant="outline">Explorar oportunidades</MarketingLink>
+            <MarketingLink href="/interes/centro">Soy centro médico · Necesito especialistas online</MarketingLink>
+            <MarketingLink href="/interes/especialista" variant="outline">Soy especialista · Busco colaboraciones online</MarketingLink>
           </div>
           <div className="home-process-link"><TextLink href="/como-funciona">Conocer cómo funciona</TextLink></div>
         </div>
@@ -69,13 +69,13 @@ export default function Home() {
             <p className="marketing-kicker">Centros médicos</p>
             <h3>Incorpora especialistas de otras regiones</h3>
             <p>Abre bloques de atención online para especialidades difíciles de cubrir en tu localidad. Revisa cada perfil autorizado y su propuesta.</p>
-            <TextLink href="/centros-medicos">Ver cómo buscar especialistas</TextLink>
+            <TextLink href="/interes/centro">Solicitar especialistas online</TextLink>
           </article>
           <article className="audience-tile audience-tile--professional">
             <p className="marketing-kicker">Profesionales especialistas</p>
             <h3>Lleva tu especialidad a más localidades</h3>
             <p>Colabora a distancia con distintos centros en los horarios que elijas. Tú decides si autorizas la presentación y si las condiciones te convienen.</p>
-            <TextLink href="/profesionales">Ver cómo colaborar como especialista</TextLink>
+            <TextLink href="/interes/especialista">Manifestar mi interés</TextLink>
           </article>
         </div>
       </div>

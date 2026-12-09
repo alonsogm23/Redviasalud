@@ -1,20 +1,22 @@
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
-import { readFile, writeFile } from "node:fs/promises"
+import { writeFile } from "node:fs/promises"
 import { chromium } from "@playwright/test"
 
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100").origin
 assert(["127.0.0.1", "localhost"].includes(new URL(origin).hostname), "Usa una instancia local de Redvia Salud.")
+const live = process.env.REDVIA_LIVE_APP_URL ? new URL(process.env.REDVIA_LIVE_APP_URL) : null
+if (live) assert(live.protocol === "https:" && !live.username && !live.password && live.pathname === "/" && !live.search && !live.hash, "Configura el origen HTTPS de la aplicación.")
 const output = new URL("../docs/index.html", import.meta.url)
 const routes = new Map([
-  ["/", "inicio"], ["/como-funciona", "como-funciona"], ["/centros-medicos", "centros-medicos"],
+  ["/", "inicio"], ["/interes/centro", "interes-centro"], ["/interes/especialista", "interes-especialista"], ["/como-funciona", "como-funciona"], ["/centros-medicos", "centros-medicos"],
   ["/profesionales", "profesionales"], ["/especialidades", "especialidades"], ["/oportunidades", "oportunidades"],
   ["/nosotros", "nosotros"], ["/preguntas-frecuentes", "preguntas-frecuentes"], ["/contacto", "contacto"],
   ["/privacidad", "privacidad"], ["/terminos", "terminos"], ["/ingresar", "ingresar"], ["/registro", "registro"],
   ["/registro?tipo=centro", "registro-centro"], ["/registro?tipo=profesional", "registro-profesional"], ["/recuperar", "recuperar"],
 ])
 const paths = Object.fromEntries([...routes].map(([path, slug]) => [path, "sitio/" + slug]))
-paths["/portal/oportunidades"] = "profesional/oportunidades"
+paths["/portal/oportunidades"] = "sitio/ingresar"
 
 const wordmark = "/marca/principal.webp"
 const images = new Set([wordmark])
@@ -37,32 +39,10 @@ async function dataUri(path) {
   return `data:${mime};base64,${Buffer.from(await response.arrayBuffer()).toString("base64")}`
 }
 
-async function preservePortalViews(page) {
-  await page.setContent(await readFile(output, "utf8"))
-  const templates = await page.locator("template[data-view]").evaluateAll((elements, logo) => elements
-    .filter((view) => !view.dataset.view.startsWith("sitio/"))
-    .map((view) => {
-      const brand = view.content.querySelector("header a.brand")
-      if (brand) {
-        const image = document.createElement("img")
-        image.className = "brand-logo"
-        image.setAttribute("data-preview-img", logo)
-        image.width = 640
-        image.height = 210
-        image.alt = ""
-        brand.className = "brand brand--wordmark"
-        brand.replaceChildren(image)
-      }
-      return [view.dataset.view, { title: view.dataset.title, markup: view.innerHTML.trim() }]
-    }), wordmark)
-  assert(templates.length && ["centro", "profesional", "redvia"].every((role) => templates.some(([key]) => key === `${role}/resumen`)))
-  return templates
-}
-
 async function snapshot(page, path) {
   const response = await page.goto(origin + path, { waitUntil: "domcontentloaded" })
   assert(response?.ok() && page.url() === origin + path, "Pantalla no disponible: " + path)
-  const screen = await page.evaluate(({ paths, current }) => {
+  const screen = await page.evaluate(({ paths, current, liveOrigin, currentPath }) => {
     const view = document.createElement("div")
     view.append(document.querySelector(".skip-link").cloneNode(true), document.querySelector(".public-site").cloneNode(true))
     view.querySelectorAll('script,link,meta,template,iframe,input[type="hidden"]').forEach((el) => el.remove())
@@ -79,7 +59,8 @@ async function snapshot(page, path) {
         const key = raw.startsWith("#") ? current : (paths[target.pathname + target.search] ?? paths[target.pathname])
         const query = new URLSearchParams(target.pathname === "/oportunidades" ? target.search : "")
         if (target.hash) query.set("seccion", target.hash.slice(1))
-        if (key) anchor.href = `#${key}${query.size ? `?${query}` : ""}`
+        if (liveOrigin && /^\/(interes\/|ingresar$|registro$|recuperar$|portal(?:\/|$))/.test(target.pathname)) anchor.href = liveOrigin + target.pathname + target.search
+        else if (key) anchor.href = `#${key}${query.size ? `?${query}` : ""}`
         else anchor.removeAttribute("href")
       } else if (target.protocol === "https:") {
         anchor.target = "_blank"
@@ -89,6 +70,21 @@ async function snapshot(page, path) {
 
     for (const form of view.querySelectorAll("form")) {
       if (form.getAttribute("action") === "/oportunidades") form.dataset.previewFilter = ""
+      if (!form.hasAttribute("data-preview-filter")) {
+        for (const control of form.querySelectorAll("input,textarea,select,button")) control.disabled = true
+        form.querySelector("[data-service-notice]")?.remove()
+        const note = document.createElement("p")
+        note.className = "review-note"
+        note.textContent = "Vista de revisión. El envío de datos requiere la aplicación conectada."
+        if (liveOrigin) {
+          const link = document.createElement("a")
+          link.href = liveOrigin + currentPath
+          link.textContent = " Abrir la aplicación"
+          link.className = "underline font-bold"
+          note.append(link)
+        }
+        form.prepend(note)
+      }
       form.removeAttribute("action")
       form.removeAttribute("method")
       form.autocomplete = "off"
@@ -112,7 +108,7 @@ async function snapshot(page, path) {
       markup: view.innerHTML, assets,
       css: Array.from(document.querySelectorAll('link[rel="stylesheet"]'), (link) => link.href),
     }
-  }, { paths, current: paths[path] })
+  }, { paths, current: paths[path], liveOrigin: live?.origin ?? null, currentPath: path })
   assert(screen.title && screen.css.length, path)
   screen.assets.forEach((asset) => images.add(asset))
   screen.css.forEach((sheet) => sheets.add(sheet))
@@ -124,9 +120,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
   await context.route(/^https?:/, (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort())
   const page = await context.newPage()
-  const portals = await preservePortalViews(page)
   for (const path of routes.keys()) await snapshot(page, path)
-  for (const [key, view] of portals) views.set(key, view)
 } finally {
   await browser.close()
 }
@@ -278,12 +272,7 @@ const html = `<!doctype html>
 <body>
 <div class="review-toolbar"><div class="shell">
 <div class="review-legend"><strong>Vista HTML</strong><small>Solo lectura</small></div>
-<nav class="review-nav" aria-label="Áreas de la vista HTML">
-<a href="#sitio/inicio" data-group="sitio" aria-current="page">Sitio público</a>
-<a href="#centro/resumen" data-group="centro">Centro médico</a>
-<a href="#profesional/resumen" data-group="profesional">Profesional</a>
-<a href="#redvia/resumen" data-group="redvia">Administración</a>
-</nav></div></div>
+</div></div>
 <div id="redvia-preview-app"></div>
 <noscript>Activa JavaScript para navegar por la vista HTML.</noscript>
 ${[...views].map(([key, { title, markup }]) => `<template data-view="${escape(key)}" data-title="${escape(title)}">\n${markup}\n</template>`).join("\n")}
@@ -293,4 +282,4 @@ ${[...views].map(([key, { title, markup }]) => `<template data-view="${escape(ke
 `
 assert(!html.includes("$ACTION_") && !html.includes("vista-redvia-"))
 await writeFile(output, html)
-console.log(`${routes.size} vistas públicas y ${views.size - routes.size} vistas de portal en docs/index.html (${Buffer.byteLength(html)} bytes).`)
+console.log(`${routes.size} vistas públicas en docs/index.html (${Buffer.byteLength(html)} bytes).`)

@@ -20,7 +20,7 @@ export default async function Opportunities({ searchParams }: { searchParams: Pr
   const results = (response?.data ?? []) as { id: string; specialty_code: string; modality: string; region: string; commune: string; summary: string }[]
 
   return <>
-    <PublicTitle tone="dark" title="Oportunidades de colaboración" summary="Explora las búsquedas de centros médicos. En las de telemedicina puedes atender desde otra región. Revisa la modalidad de cada oportunidad y manifiesta tu interés desde el portal." />
+    <PublicTitle tone="dark" title="Oportunidades de colaboración" summary="Explora las búsquedas de centros médicos. En las de telemedicina puedes atender desde otra región. Revisa la modalidad de cada oportunidad y manifiesta tu interés con el formulario de contacto profesional." />
     <section className="shell opportunities-content" aria-label="Búsqueda de oportunidades">
       <form key={JSON.stringify([search, spec, region])} className="opportunity-filters" action="/oportunidades">
         <Field label="Buscar"><Input name="buscar" defaultValue={search} maxLength={100} placeholder="Especialidad o comuna" /></Field>
@@ -35,14 +35,14 @@ export default async function Opportunities({ searchParams }: { searchParams: Pr
           <h2>{specialtyLabel[item.specialty_code]}</h2>
           <p className="opportunity-mode">{modalityLabel[item.modality]}</p>
           <p>{item.summary}</p>
-          <TextLink href="/portal/oportunidades">Consultar en el portal</TextLink>
+          <TextLink href="/interes/especialista">Me interesa colaborar</TextLink>
         </article>)}
       </div> : <div className="opportunity-empty">
         <div className="opportunity-empty-graphic" aria-hidden="true"><BriefcaseBusiness size={30} /></div>
         <div>
           <h2>{!client || response?.error ? "El listado aún no está disponible" : "No hay oportunidades publicadas con estos filtros"}</h2>
-          <p>Crea tu perfil profesional para consultar las búsquedas compatibles y gestionar invitaciones de Redvia.</p>
-          <MarketingLink href="/registro?tipo=profesional">Crear perfil profesional</MarketingLink>
+          <p>Cuéntanos qué especialidad ofreces y cuándo puedes atender online.</p>
+          <MarketingLink href="/interes/especialista">Ofrecer mi disponibilidad</MarketingLink>
         </div>
       </div>}
     </section>

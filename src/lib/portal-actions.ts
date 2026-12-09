@@ -20,7 +20,11 @@ const calendarDate = z.iso.date()
 const bool = z.enum(["true", "false"]).transform((value) => value === "true")
 const percentage = z.preprocess(emptyAsNull, z.coerce.number().min(0).max(100).nullable())
 
+const slots = z.array(z.enum(shifts.map(([code]) => code))).max(14)
+const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).transform(value => value + "-01")
+
 const termsSchema = z.object({
+  schedule: slots,
   collaboration_kind: kind,
   fee_clp: z.preprocess(emptyAsNull, integer(1000000000).nullable()),
   commission_kind: z.enum(["none", "percent", "fixed"]),
@@ -59,11 +63,11 @@ const commands = {
     (v) => ({ name: "save_preferences", params: { p_email_notifications: v.email === "on" } })),
   notifications_read: action(z.object({}), () => ({ name: "mark_notifications_read" })),
   professional_save: action(z.object({
-    full_name: bounded(3, 120), region, commune: bounded(2, 100), years: integer(80), bio: text(1800),
+    existing: z.literal("true").optional(), full_name: bounded(3, 120), region, commune: bounded(2, 100), years: integer(80), bio: text(1800),
     modalities: z.array(modality).min(1).max(2), availability: z.array(z.enum(shifts.map(([code]) => code))).max(14),
     preferences: z.array(kind).max(4), specialties: z.array(specialty).min(1).max(12), discoverable: z.literal("on").optional(),
-  }), (v) => ({ name: "save_professional", params: {
-    p_full_name: v.full_name, p_region: v.region, p_commune: v.commune, p_modalities: v.modalities, p_availability: v.availability,
+  }), (v) => ({ name: v.existing ? "update_professional_details" : "save_professional", params: {
+    p_full_name: v.full_name, p_region: v.region, p_commune: v.commune, p_modalities: v.modalities, ...(v.existing ? {} : { p_availability: v.availability }),
     p_preferences: v.preferences, p_years: v.years, p_bio: v.bio, p_discoverable: v.discoverable === "on", p_specialties: v.specialties,
   } })),
   verification_request: action(z.object({ specialty, registry: z.string().trim().regex(/^\d{1,24}$/) }),
@@ -111,6 +115,21 @@ const commands = {
     (v) => ({ name: "post_proposal_message", params: { p_id: v.id, p_body: v.body }, success: "Mensaje enviado al hilo de colaboración." })),
   agreement_transition: action(z.object({ id: idSchema, status: z.enum(["active", "ended", "canceled"]) }),
     (v) => ({ name: "transition_agreement", params: { p_id: v.id, p_status: v.status } })),
+  weekly_availability: action(z.object({ availability: slots }), v => ({ name: "save_weekly_availability", params: { p_slots: v.availability } })),
+  crm_invite: action(z.object({ id: idSchema }), v => ({ name: "invite_business_contact", params: { p_record: v.id }, success: "Invitación voluntaria en cola de envío." })),
+  business_revoke: action(z.object({ id: idSchema }), v => ({ name: "revoke_business_invite", params: { p_id: v.id } })),
+  lead_retry: action(z.object({ id: idSchema }), v => ({ name: "retry_lead_notification", params: { p_id: v.id } })),
+  team_invite: action(z.object({ email: emailAddress, role: z.enum(["admin","commercial"]) }), v => ({ name: "invite_business_contact", params: { p_email: v.email, p_role: v.role }, success: "Invitación al equipo en cola de envío." })),
+  team_accept: action(z.object({ id: idSchema }), v => ({ name: "accept_staff_invitation", params: { p_id: v.id }, success: "Acceso al equipo activado." })),
+  team_manage: action(z.object({ id: idSchema, role: z.enum(["admin","commercial","remove"]) }), v => ({ name: "manage_staff_access", params: { p_user: v.id, p_role: v.role } })),
+  billing_terms: action(z.object({ id: idSchema, month, fee: integer(1000000000), model: z.enum(["shares","percent","fixed_month","fixed_visit","none"]),
+    commission: z.coerce.number().min(0).max(1000000000).default(0), center: z.coerce.number().min(0).max(100), professional: percentage, basis: bounded(4,240) }),
+    v => ({ name: "set_billing_terms", params: { p_agreement: v.id, p_month: v.month, p_fee: v.fee, p_model: v.model, p_commission: v.commission, p_center_pct: v.center, p_professional_pct: v.professional, p_basis: v.basis } })),
+  volume: action(z.object({ id: idSchema, month, visits: integer(1000000), version: integer(2147483647) }),
+    v => ({ name: "record_month", params: { p_agreement: v.id, p_month: v.month, p_visits: v.visits, p_version: v.version }, location: id => "/portal/finanzas/" + id })),
+  approve_month: action(z.object({ id: idSchema, version: integer(2147483647) }), v => ({ name: "approve_month", params: { p_id: v.id, p_version: v.version } })),
+  payment: action(z.object({ id: idSchema, party: z.enum(["center","professional","redvia"]), amount: integer(1e15).min(1), date: calendarDate, reference: bounded(2,100) }),
+    v => ({ name: "record_payment", params: { p_id: v.id, p_beneficiary: v.party, p_amount: v.amount, p_paid_on: v.date, p_reference: v.reference } })),
   crm_update: action(z.object({ id: idSchema, stage: z.enum(["new", "contacted", "qualified", "negotiating", "active", "inactive"]), owner: optionalId, name: text(140), contact: text(240) }),
     (v) => ({ name: "update_crm", params: { p_id: v.id, p_stage: v.stage, p_owner: v.owner, p_name: v.name, p_contact: v.contact } })),
   crm_activity: action(z.object({
@@ -126,6 +145,13 @@ const commands = {
 }
 
 const errors: Record<string, string> = {
+  LOCKED_PERIOD: "La liquidación ya existe, cambió de versión o ya fue aprobada. Ábrela desde Finanzas.",
+  BILLING_REQUIRED: "Primero registra las condiciones económicas vigentes para este mes.",
+  INVALID_PERIOD: "Selecciona un mes de vigencia del acuerdo, hasta el mes actual.",
+  PAYMENT_AMOUNT: "El importe debe ser positivo y no superar el saldo de esa parte.",
+  PAYMENT_REFERENCE: "Esta referencia ya corresponde a otro pago de la misma parte.",
+  COMMISSION_EXCEEDS_TOTAL: "La comisión supera el importe total del mes. Revisa las condiciones y el volumen.",
+  MFA_REQUIRED: "Activa y verifica el segundo factor antes de aceptar.",
   FORBIDDEN: "Tu cuenta no tiene permiso para realizar este cambio.",
   INVALID_TRANSITION: "El estado cambió o esta acción ya no está disponible. Actualiza la página.",
   STALE_PROPOSAL: "Ya existe otra versión de la propuesta. Actualiza la página y revisa los términos vigentes.",

@@ -1,8 +1,8 @@
 "use client"
 
 import {
-  Activity, Bell, BriefcaseBusiness, Building2, ClipboardList, Files, Handshake, LayoutDashboard,
-  Mail, Settings, Shield, Stethoscope, UserRound, UsersRound,
+  CalendarDays, Network, Wallet, Menu, Bell, BriefcaseBusiness, Building2, ClipboardList, Files, Handshake, LayoutDashboard,
+  Mail, Settings, Stethoscope, UserRound, UsersRound,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -14,11 +14,14 @@ export function PortalNavigation({ role, unread }: { role: Role; unread: number 
   const common = [
     { href: "/portal/propuestas", text: "Propuestas", icon: Handshake },
     { href: "/portal/acuerdos", text: "Acuerdos", icon: Files },
+    { href: "/portal/agenda", text: "Bloques acordados", icon: CalendarDays },
+    { href: "/portal/finanzas", text: "Liquidaciones", icon: Wallet },
     { href: "/portal/notificaciones", text: "Notificaciones", icon: Bell, count: unread },
     { href: "/portal/preferencias", text: "Mi cuenta", icon: Settings },
   ]
   const sections = role === "professional" ? [
     { href: "/portal/perfil", text: "Perfil profesional", icon: UserRound },
+    { href: "/portal/disponibilidad", text: "Disponibilidad", icon: CalendarDays },
     { href: "/portal/oportunidades", text: "Oportunidades", icon: BriefcaseBusiness },
     { href: "/portal/invitaciones", text: "Invitaciones", icon: Mail },
     ...common,
@@ -28,21 +31,23 @@ export function PortalNavigation({ role, unread }: { role: Role; unread: number 
     { href: "/portal/equipo", text: "Equipo", icon: UsersRound },
     ...common,
   ] : [
-    { href: "/portal/solicitudes", text: "Solicitudes", icon: ClipboardList },
     { href: "/portal/centros", text: "Centros médicos", icon: Building2 },
-    { href: "/portal/profesionales", text: "Profesionales", icon: Stethoscope },
+    { href: "/portal/profesionales", text: "Especialistas", icon: Stethoscope },
+    { href: "/portal/solicitudes", text: "Solicitudes", icon: ClipboardList },
+    { href: "/portal/conexiones", text: "Conexiones y coincidencias", icon: Network },
+    { href: "/portal/propuestas", text: "Propuestas", icon: Handshake },
+    { href: "/portal/acuerdos", text: "Acuerdos", icon: Files },
     { href: "/portal/crm", text: "CRM comercial", icon: BriefcaseBusiness },
-    { href: "/portal/contactos", text: "Bandeja de contacto", icon: Mail },
-    { href: "/portal/estadisticas", text: "Estadísticas", icon: Activity },
-    ...common,
-    ...(role === "admin" ? [{ href: "/portal/contenido", text: "Contenido web", icon: Files }, { href: "/portal/auditoria", text: "Auditoría", icon: Shield }] : []),
+    ...(role === "admin" ? [{ href: "/portal/finanzas", text: "Finanzas", icon: Wallet }] : []),
+    { href: "/portal/notificaciones", text: "Notificaciones", icon: Bell, count: unread },
+    { href: "/portal/configuracion", text: "Configuración", icon: Settings },
   ]
-  return <nav aria-label="Navegación del portal" className="flex gap-1 overflow-x-auto py-1 md:grid md:content-start md:gap-1 md:overflow-visible">
+  const links = <nav aria-label="Navegación del portal" className="grid content-start gap-1">
     {[{ href: "/portal", text: "Resumen", icon: LayoutDashboard }, ...sections].map(({ href, text, icon: Icon, ...meta }) => {
       const current = path === href || href !== "/portal" && path.startsWith(`${href}/`)
       const count = "count" in meta ? meta.count ?? 0 : 0
       return <Link key={href} href={href} aria-current={current ? "page" : undefined} className={cn(
-        "flex min-h-10 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm font-bold whitespace-nowrap hover:bg-[#edf5f1]",
+        "flex min-h-10 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm font-bold leading-tight hover:bg-[#edf5f1]",
         current ? "bg-[#e4f2eb] text-[#0b6559]" : "text-[#3e5663]",
       )}>
         <Icon size={17} aria-hidden="true" /> {text}
@@ -50,4 +55,6 @@ export function PortalNavigation({ role, unread }: { role: Role; unread: number 
       </Link>
     })}
   </nav>
+  return <><div className="hidden md:block">{links}</div>
+    <details key={path} className="md:hidden"><summary className="flex min-h-11 cursor-pointer items-center gap-2 px-2 text-sm font-bold"><Menu size={18} aria-hidden="true" /> Menú del portal</summary>{links}</details></>
 }

@@ -65,6 +65,7 @@ function AboutPage({ title, summary, body }: PageCopy) {
 
 const faqs = [
   ["¿Qué hace Redvia Salud?", "Redvia conecta a los centros médicos con especialistas que pueden atender online. Revisa la compatibilidad, coordina las presentaciones y acompaña la negociación comercial."],
+  ["¿Necesito una cuenta para manifestar interés?", "Puedes enviar el formulario de centro médico o de especialista sin contraseña. El equipo de Redvia te contacta para conocer tu necesidad. Más adelante puedes aceptar una invitación al portal para gestionar una colaboración."],
   ["¿Puede el especialista atender desde otra región?", "Sí. Comenzamos con centros en la Región de Valparaíso. Para una colaboración por telemedicina, el especialista puede estar en otra región de Chile si cumple los requisitos y tiene disponibilidad."],
   ["¿Quién presta la atención online y organiza la videollamada?", "El centro médico y el especialista acuerdan cómo organizar la atención y qué medio utilizarán. El especialista realiza la prestación médica y Redvia coordina la relación comercial."],
   ["¿Cómo verifican a los profesionales?", "El equipo consulta el Registro Nacional de Prestadores Individuales de Salud para constatar la habilitación y las especialidades inscritas. El resultado se registra por especialidad."],
@@ -133,7 +134,8 @@ function LegalPage({ slug, title, summary, body }: Page) {
       {body ? <article className="marketing-article whitespace-pre-line">{body}</article> : slug === "privacidad" ? (
         <article className="marketing-article">
         <h2>Qué información se utiliza</h2>
-        <p>Tratamos datos de identificación y contacto, perfiles institucionales y profesionales, disponibilidad, antecedentes de verificación, comunicaciones y registros de acuerdos. Los registros técnicos y de auditoría ayudan a proteger la plataforma y dar seguimiento a cambios.</p>
+        <p>Cuando manifiestas interés, guardamos los datos de contacto, ubicación, especialidades y disponibilidad que indicas junto con tu autorización. El equipo de Redvia los usa para responder y dar seguimiento comercial. Puedes solicitar el retiro de tu autorización mediante el formulario de contacto.</p>
+        <p>En los portales tratamos datos de identificación y contacto, perfiles institucionales y profesionales, disponibilidad, antecedentes de verificación, comunicaciones y registros de acuerdos. Los registros técnicos y de auditoría ayudan a proteger la plataforma y dar seguimiento a cambios.</p>
         <h2>Para qué se utiliza</h2>
         <p>Utilizamos estos datos para administrar cuentas, verificar inscripciones profesionales, coordinar colaboraciones, responder consultas y mantener la seguridad. Los correos de actividad comercial se pueden activar o desactivar en el portal. Los mensajes de acceso, confirmación y recuperación forman parte del servicio de autenticación.</p>
         <h2>Acceso y comunicación de datos</h2>

@@ -10,7 +10,7 @@ const stages = [
   {
     id: "solicitud", label: "Solicitud", title: "Solicitud y perfil", icon: ClipboardList,
     cue: "El centro define el bloque online",
-    description: "Un centro de Valparaíso quiere incorporar psiquiatría infantojuvenil por telemedicina los martes por la mañana. Redvia revisa la solicitud antes de abrir la búsqueda.",
+    description: "El primer contacto se realiza con un formulario breve. Redvia conversa con ambas partes para precisar la búsqueda. En este ejemplo, un centro de Valparaíso quiere incorporar psiquiatría infantojuvenil por telemedicina los martes por la mañana. Redvia revisa la solicitud antes de abrir la búsqueda.",
     roles: [
       ["Centro médico", "Selecciona Psiquiatría en el catálogo, precisa el requisito infantojuvenil y elige Telemedicina y Martes AM."],
       ["Profesional", "Indica su especialidad, que puede atender a distancia desde Concepción y qué bloques tiene disponibles."],
@@ -98,8 +98,8 @@ export function ProcessPage({ title, summary, body }: PageCopy) {
     <section className="shell process-action-band">
       <strong>Encuentra tu próxima colaboración</strong>
       <div className="marketing-actions">
-        <MarketingLink href="/centros-medicos">Encontrar especialistas</MarketingLink>
-        <MarketingLink href="/oportunidades" variant="outline">Explorar oportunidades</MarketingLink>
+        <MarketingLink href="/interes/centro">Solicitar especialistas online</MarketingLink>
+        <MarketingLink href="/interes/especialista" variant="outline">Ofrecer mi disponibilidad</MarketingLink>
       </div>
     </section>
   </>
@@ -114,8 +114,8 @@ export function CenterPage({ title, summary, body }: PageCopy) {
           <h1 className="marketing-title">{title}</h1>
           <p className="marketing-lede">{summary}</p>
           <div className="marketing-actions">
-            <MarketingLink href="#solicitud">Ver cómo se crea una solicitud</MarketingLink>
-            <MarketingLink href="/contacto" variant="outline">Contactar a Redvia</MarketingLink>
+            <MarketingLink href="/interes/centro">Solicitar especialistas online</MarketingLink>
+            <MarketingLink href="#solicitud" variant="outline">Ver cómo se crea una solicitud</MarketingLink>
           </div>
         </div>
         <RequestExample />
@@ -143,7 +143,7 @@ export function CenterPage({ title, summary, body }: PageCopy) {
         </div>
       </div>
     </section>
-    <ClosingBand title="¿Tu centro ya tiene una necesidad definida?" summary="Crea una cuenta institucional cuando estés listo para guardar tu primera solicitud." href="/registro?tipo=centro" action="Crear cuenta institucional" />
+    <ClosingBand title="¿Tu centro ya tiene una necesidad definida?" summary="Déjanos tus datos y las especialidades que te gustaría incorporar." href="/interes/centro" action="Contactar a Redvia" />
   </>
 }
 
@@ -156,7 +156,7 @@ export function ProfessionalPage({ title, summary, body }: PageCopy) {
           <h1 className="marketing-title">{title}</h1>
           <p className="marketing-lede">{summary}</p>
           <div className="marketing-actions">
-            <MarketingLink href="/oportunidades" variant="light">Explorar oportunidades</MarketingLink>
+            <MarketingLink href="/interes/especialista" variant="light">Ofrecer mi disponibilidad</MarketingLink>
             <MarketingLink href="#privacidad-perfil" variant="outline">Cómo se comparte mi perfil</MarketingLink>
           </div>
         </div>
@@ -193,6 +193,6 @@ export function ProfessionalPage({ title, summary, body }: PageCopy) {
       </div>
       <TextLink href={registryUrl} external>Consultar el registro oficial</TextLink>
     </section>
-    <ClosingBand title="Prepara tu perfil para nuevas colaboraciones" summary="Registra tu especialidad y los horarios que puedes dedicar a telemedicina." href="/registro?tipo=profesional" action="Crear perfil profesional" />
+    <ClosingBand title="Conversemos sobre tu disponibilidad" summary="Indica tu especialidad y los horarios aproximados que puedes dedicar a telemedicina." href="/interes/especialista" action="Manifestar mi interés" />
   </>
 }

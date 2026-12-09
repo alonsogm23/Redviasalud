@@ -1,3 +1,4 @@
+import { RequestWizard } from "./request-wizard"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowRight, Plus } from "lucide-react"
@@ -48,7 +49,7 @@ export async function Requests({ session, params }: { session: PortalSession; pa
   if (creating) return <>
     <PageHeader title="Nueva solicitud" description="Define la búsqueda para que el equipo de Redvia pueda revisar las condiciones y encontrar profesionales compatibles." back={["/portal/solicitudes", "Volver a solicitudes"]} />
     <CenterSelector centers={centerChoices} active={chosenCenter?.id} path="/portal/solicitudes" extra={["nuevo", "1"]} />
-    {chosenCenter ? <Panel title={chosenCenter.name} className="max-w-3xl"><OpportunityForm key={chosenCenter.id} center={chosenCenter} /></Panel> :
+    {chosenCenter ? <Panel title={chosenCenter.name} className="max-w-3xl"><RequestWizard key={chosenCenter.id} center={chosenCenter.id} modes={chosenCenter.modalities} /></Panel> :
       <Empty title="Necesitas acceso de gestión a un centro" action={<Button asChild><Link href="/portal/perfil">Ir a mi perfil institucional</Link></Button>}>Registra tu centro o solicita permiso a su titular.</Empty>}
   </>
 
@@ -108,7 +109,7 @@ function MatchCard({ match, opportunity }: { match: Match; opportunity: Opportun
     </div>
     {eligible && approved && match.introduction_id && !match.proposal_id && <details className="mt-4 rounded-lg border border-line px-3 py-2">
       <summary className="cursor-pointer py-1 text-sm font-extrabold text-accent">Redactar propuesta</summary>
-      <TermsForm intent="proposal_issue" id={match.introduction_id} kind={opportunity.collaboration_kind} />
+      <TermsForm intent="proposal_issue" id={match.introduction_id} kind={opportunity.collaboration_kind} schedule={opportunity.schedule} />
     </details>}
   </article>
 }
@@ -144,7 +145,7 @@ export async function RequestDetail({ session, id }: { session: PortalSession; i
         </Panel>
         {record.status === "draft" && editor && <Panel title="Editar borrador"><OpportunityForm center={center} opportunity={record} /></Panel>}
         {staff && record.status === "open" && <Panel title="Coincidencias">
-          <p className="mb-4 text-sm leading-6 text-muted">Comparamos especialidad, ubicación, modalidad, disponibilidad, experiencia y preferencias. Revisa los requisitos adicionales antes de invitar.</p>
+          <p id="coincidencias" className="mb-4 text-sm leading-6 text-muted">Comparamos especialidad, ubicación, modalidad, disponibilidad, experiencia y preferencias. Revisa los requisitos adicionales antes de invitar.</p>
           {matches.length ? <div className="grid gap-3">{matches.map((match) => <MatchCard key={match.professional_id} match={match} opportunity={record} />)}</div> :
             <p className="text-sm text-muted">No hay perfiles que cumplan los criterios de compatibilidad.</p>}
         </Panel>}
