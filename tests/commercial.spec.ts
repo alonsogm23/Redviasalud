@@ -175,6 +175,7 @@ test.describe("Flujo comercial con Supabase local", () => {
     await admin.getByRole("button",{name:"Crear ficha"}).click()
     await expect(admin.getByText(/Fichas creadas: 1/)).toBeVisible()
     await admin.getByRole("link",{name:new RegExp(centerName)}).click()
+    await expect(admin).toHaveURL(/\/portal\/crm\/[\da-f-]+$/)
     const prospectUrl = admin.url()
     await admin.getByRole("button",{name:"Invitar a registrarse"}).click()
     await expect(admin.getByText("Invitación voluntaria en cola de envío.")).toBeVisible()
