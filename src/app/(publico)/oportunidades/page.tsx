@@ -20,7 +20,7 @@ export default async function Opportunities({ searchParams }: { searchParams: Pr
   const results = (response?.data ?? []) as { id: string; specialty_code: string; modality: string; region: string; commune: string; summary: string }[]
 
   return <>
-    <PublicTitle tone="dark" title="Oportunidades de colaboración" summary="Consulta las búsquedas publicadas por Redvia. Desde tu portal puedes revisar compatibilidad y manifestar interés." />
+    <PublicTitle tone="dark" title="Oportunidades de colaboración" summary="Explora las búsquedas de centros médicos. En las de telemedicina puedes atender desde otra región. Revisa la modalidad de cada oportunidad y manifiesta tu interés desde el portal." />
     <section className="shell opportunities-content" aria-label="Búsqueda de oportunidades">
       <form key={JSON.stringify([search, spec, region])} className="opportunity-filters" action="/oportunidades">
         <Field label="Buscar"><Input name="buscar" defaultValue={search} maxLength={100} placeholder="Especialidad o comuna" /></Field>

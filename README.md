@@ -1,6 +1,6 @@
 # Redvia Salud
 
-Redvia Salud coordina acuerdos comerciales entre centros médicos y especialistas, comenzando en la Región de Valparaíso. El repositorio contiene el sitio corporativo, los portales privados y la aplicación interna.
+Redvia Salud ayuda a centros médicos a ampliar su oferta por telemedicina con especialistas de otras regiones de Chile. Coordina la búsqueda y las condiciones comerciales, comenzando en la Región de Valparaíso. El repositorio contiene el sitio corporativo, los portales privados y la aplicación interna.
 
 ## Vista navegable
 
@@ -8,9 +8,11 @@ Redvia Salud coordina acuerdos comerciales entre centros médicos y especialista
 
 [Archivo HTML de la plataforma](docs/index.html)
 
+[Comparar el gráfico de telemedicina y ver las páginas en escritorio y móvil](docs/revision-telemedicina.md)
+
 La rama `rediseno-sitio-publico` incluye [capturas y comparaciones del rediseño](docs/revision-publica.md).
 
-[Capturas de la revisión del recorrido comercial](docs/revision-flujo-comercial.md)
+[Revisión anterior del recorrido comercial](docs/revision-flujo-comercial.md)
 
 Para publicar la vista como sitio, configura la rama `main` y la carpeta `/docs` como origen en GitHub Pages. [Configuración de GitHub Pages](https://github.com/alonsogm23/Redviasalud/settings/pages)
 

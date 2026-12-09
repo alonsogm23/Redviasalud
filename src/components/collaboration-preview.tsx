@@ -6,12 +6,14 @@ import {
 import { Field, Input } from "@/components/ui/fields"
 import { collaborationLabel, modalityLabel, shifts, specialtyLabel, statusLabel } from "@/lib/catalog"
 
+const tuesdayMorning = Object.fromEntries(shifts)["mar-am"]
+
 const example = {
-  title: "Cardiología para agenda ambulatoria",
-  specialty: specialtyLabel.cardiologia,
-  modality: modalityLabel.presencial,
-  commune: "Viña del Mar",
-  schedule: Object.fromEntries(shifts)["mar-am"],
+  title: "Psiquiatría infantojuvenil",
+  specialty: specialtyLabel.psiquiatria,
+  modality: modalityLabel.telemedicina,
+  commune: "Valparaíso",
+  schedule: tuesdayMorning,
   collaboration: collaborationLabel.jornadas,
 }
 
@@ -24,24 +26,24 @@ export function CollaborationBoard() {
     <div className="collaboration-sources">
       <div className="collaboration-source">
         <div className="collaboration-source-label"><Building2 size={17} aria-hidden="true" /> Centro médico</div>
-        <strong>Solicitud de {example.specialty.toLowerCase()}</strong>
-        <span>{example.modality} · {example.schedule}</span>
+        <strong>Necesita un especialista</strong>
+        <span>Atención online · <span className="schedule-label">{tuesdayMorning}</span></span>
       </div>
       <div className="collaboration-source">
         <div className="collaboration-source-label"><Stethoscope size={17} aria-hidden="true" /> Especialista</div>
-        <strong>Perfil de {example.specialty.toLowerCase()}</strong>
-        <span>Disponible · {example.schedule}</span>
+        <strong>Disponible para atención online</strong>
+        <span>Telemedicina · <span className="schedule-label">{tuesdayMorning}</span></span>
       </div>
     </div>
     <div className="collaboration-join" aria-hidden="true"><span /><span /></div>
     <div className="collaboration-review">
       <Image src="/marca/isotipo-oscuro.webp" alt="" width={32} height={25} unoptimized />
-      <div><strong>Redvia revisa la compatibilidad</strong><span>Especialidad, modalidad y disponibilidad</span></div>
+      <div><strong>Redvia revisa la compatibilidad</strong><span>Especialidad, modalidad online y disponibilidad</span></div>
     </div>
     <ArrowDown className="collaboration-arrow" size={19} aria-hidden="true" />
     <div className="collaboration-outcome">
       <Handshake size={24} aria-hidden="true" />
-      <div><strong>Propuesta de colaboración</strong><span>Las partes revisan las condiciones y deciden si avanzan.</span></div>
+      <div><strong>Propuesta de colaboración</strong><span>Las partes revisan las condiciones y coordinan la atención online.</span></div>
     </div>
   </figure>
 }
@@ -96,9 +98,9 @@ export function CompatibilityExample() {
 
 export function OpportunityExample() {
   return <ExamplePanel title="Oportunidades compatibles" icon={Stethoscope} next="Desde el portal puedes manifestar interés en la búsqueda">
-    <strong className="interface-example-subject">{example.specialty}</strong>
+    <strong className="interface-example-subject">{example.title}</strong>
     <ExampleValues values={[
-      ["Ubicación", example.commune], ["Modalidad", example.modality],
+      ["Localidad del centro", example.commune], ["Modalidad", example.modality],
       ["Colaboración", example.collaboration], ["Bloques", example.schedule],
     ]} />
   </ExamplePanel>
@@ -109,6 +111,7 @@ export function ProposalExample() {
     <ExampleValues values={[
       ["Forma de colaboración", example.collaboration], ["Vigencia", "Fechas que revisan ambas partes"],
       ["Condiciones de pago", "Plazos y modalidad de pago"], ["Arancel y comisión", "Se indican cuando corresponde"],
+      ["Condiciones adicionales", "Bloque de telemedicina los martes por la mañana"],
     ]} />
   </ExamplePanel>
 }

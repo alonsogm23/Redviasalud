@@ -1,31 +1,31 @@
 export const pages = {
   "como-funciona": {
     title: "Cómo funciona Redvia Salud",
-    summary: "Una necesidad del centro y la disponibilidad de un especialista dan inicio al recorrido. Redvia coordina la revisión, la presentación y la propuesta de colaboración.",
+    summary: "Un centro puede incorporar atención online aunque el especialista esté en otra región. Redvia revisa la compatibilidad, coordina la presentación y acompaña la negociación de las condiciones comerciales.",
   },
   "centros-medicos": {
-    title: "Encuentra especialistas para tu centro médico",
-    summary: "Amplía la atención de tu centro con profesionales que puedan cubrir tus horarios y modalidades. Redvia revisa las coincidencias para que puedas evaluar una colaboración con contexto.",
+    title: "Suma especialidades a tu centro por telemedicina",
+    summary: "Incorpora bloques de atención online con especialistas de otras regiones. Tú defines los horarios que necesitas cubrir y Redvia te ayuda a encontrar profesionales compatibles y a coordinar las condiciones.",
   },
   profesionales: {
-    title: "Encuentra oportunidades para tu especialidad",
-    summary: "Encuentra colaboraciones presenciales o por telemedicina acordes con tu disponibilidad. Revisa cada oportunidad y decide si quieres que Redvia presente tu perfil al centro.",
+    title: "Colabora a distancia con centros médicos",
+    summary: "Atiende por telemedicina desde tu localidad. Elige los bloques que puedes ofrecer a distintos centros médicos y evalúa las condiciones de cada oportunidad antes de decidir.",
   },
   especialidades: {
     title: "Especialidades",
-    summary: "Explora el catálogo disponible para registrar perfiles y crear solicitudes. La disponibilidad de cada especialidad depende de las oportunidades vigentes.",
+    summary: "Consulta el catálogo para preparar tu perfil o solicitar un especialista. Elige una especialidad para revisar qué búsquedas están abiertas y cuáles permiten atender por telemedicina.",
   },
   nosotros: {
-    title: "Conectamos a quienes amplían la atención",
-    summary: "Redvia Salud es una empresa chilena que facilita colaboraciones entre centros médicos y especialistas, comenzando en la Región de Valparaíso.",
+    title: "Acercamos especialidades a más localidades",
+    summary: "Redvia Salud es una empresa chilena que nació para ayudar a los centros médicos a ampliar su oferta por telemedicina. Comenzamos en la Región de Valparaíso.",
   },
   "preguntas-frecuentes": {
     title: "Preguntas frecuentes",
-    summary: "Resuelve dudas sobre las cuentas, la verificación de especialistas y las colaboraciones coordinadas por Redvia.",
+    summary: "Resuelve dudas sobre la atención online, la verificación de especialistas y el papel de Redvia en cada colaboración.",
   },
   contacto: {
     title: "Hablemos de tu próxima colaboración",
-    summary: "Escríbenos sobre una necesidad de tu centro, tus oportunidades como especialista o una consulta sobre la plataforma.",
+    summary: "Cuéntanos qué especialidad quieres incorporar por telemedicina, dónde te gustaría colaborar como profesional o qué necesitas consultar.",
   },
   privacidad: {
     title: "Política de privacidad",

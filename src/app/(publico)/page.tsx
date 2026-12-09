@@ -1,12 +1,13 @@
+import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, Handshake, LockKeyhole, MapPin, ShieldCheck } from "lucide-react"
+import { ArrowRight, Handshake, LockKeyhole, ShieldCheck, Video } from "lucide-react"
 import { CollaborationBoard } from "@/components/collaboration-preview"
 import { ClosingBand, MarketingLink, TextLink } from "@/components/marketing"
 
 const stages = [
-  { title: "La necesidad guía la búsqueda", text: "El centro define la especialidad, los requisitos y la agenda que necesita cubrir." },
-  { title: "Redvia revisa el encaje", text: "Contrastamos los requisitos con las preferencias del especialista y coordinamos la presentación cuando hay autorización." },
-  { title: "Ambas partes deciden", text: "Centro y profesional revisan una propuesta común. Si aceptan la misma versión, pueden formalizar un acuerdo." },
+  { title: "El centro define el bloque online", text: "Indica qué especialidad quiere incorporar y en qué horario necesita atención." },
+  { title: "Redvia coordina la presentación", text: "Revisamos la especialidad y la disponibilidad para telemedicina. El profesional autoriza que presentemos su perfil al centro." },
+  { title: "Ambas partes acuerdan las condiciones", text: "El centro y el especialista evalúan el horario, los pagos y la vigencia antes de formalizar la colaboración." },
 ]
 
 export default function Home() {
@@ -14,10 +15,10 @@ export default function Home() {
     <section className="home-hero">
       <div className="shell home-hero-grid">
         <div className="home-copy">
-          <p className="home-location"><MapPin size={16} aria-hidden="true" /> Región de Valparaíso, Chile</p>
-          <h1 className="home-title">Conectamos centros <span>y especialistas.</span></h1>
+          <p className="home-focus"><Video size={18} aria-hidden="true" /> Especialistas por telemedicina</p>
+          <h1 className="home-title">Más especialidades para tu centro médico, <span>sin límites geográficos.</span></h1>
           <p className="home-description">
-            Amplía la atención de tu centro médico o encuentra dónde colaborar. Redvia revisa la compatibilidad y acompaña cada propuesta.
+            Conectamos a tu centro médico con especialistas que atienden online desde otras regiones de Chile. Redvia coordina la búsqueda y las condiciones de colaboración.
           </p>
           <div className="home-actions">
             <MarketingLink href="/centros-medicos">Encontrar especialistas</MarketingLink>
@@ -37,34 +38,43 @@ export default function Home() {
       </div>
     </div>
 
-    <section className="shell marketing-section home-process">
-      <div>
-        <h2 className="marketing-heading">De una necesidad a una propuesta concreta</h2>
-        <p className="marketing-copy">Redvia reúne los requisitos del centro y la disponibilidad del especialista para que ambos evalúen la colaboración con la misma información.</p>
+    <section className="shell marketing-section home-process" aria-labelledby="bloque-online">
+      <div className="home-process-intro">
+        <h2 className="marketing-heading" id="bloque-online">Un nuevo bloque de atención a distancia</h2>
+        <p className="marketing-copy">Un centro en Valparaíso podría abrir una agenda de telemedicina con un especialista en Concepción. Así se prepararía esa colaboración.</p>
+      </div>
+      <figure className="telemedicine-scene">
+        <Image src="/coordinacion-telemedicina.webp" width={1280} height={853} sizes="(max-width: 760px) 94vw, (max-width: 1279px) 50vw, 600px" alt="Una coordinadora de un centro médico conversa por videoconferencia con un especialista en otra localidad." />
+        <figcaption>
+          <span>Ejemplo ilustrativo</span>
+          <dl><div><dt>Centro médico</dt><dd>Valparaíso</dd></div><div><dt>Especialista</dt><dd>Concepción</dd></div></dl>
+        </figcaption>
+      </figure>
+      <div className="home-process-steps">
+        <ol className="home-timeline">
+          {stages.map(({ title, text }, index) => <li key={title}>
+            <span className="timeline-number" aria-hidden="true">{index + 1}</span>
+            <div><h3>{title}</h3><p>{text}</p></div>
+          </li>)}
+        </ol>
         <TextLink href="/como-funciona#recorrido">Recorrer las etapas</TextLink>
       </div>
-      <ol className="home-timeline">
-        {stages.map(({ title, text }, index) => <li key={title}>
-          <span className="timeline-number" aria-hidden="true">{index + 1}</span>
-          <div><h3>{title}</h3><p>{text}</p></div>
-        </li>)}
-      </ol>
     </section>
 
     <section className="home-audience">
       <div className="shell marketing-section">
-        <h2 className="marketing-heading home-audience-title">Dos formas de hacer crecer la atención</h2>
+        <h2 className="marketing-heading home-audience-title">Conectamos especialistas. Ampliamos tu atención.</h2>
         <div className="home-audience-grid">
           <article className="audience-tile audience-tile--center">
             <p className="marketing-kicker">Centros médicos</p>
-            <h3>Amplía tu oferta de especialidades</h3>
-            <p>Define la agenda que quieres cubrir. Evalúa perfiles autorizados y revisa las condiciones de colaboración desde tu portal.</p>
+            <h3>Incorpora especialistas de otras regiones</h3>
+            <p>Abre bloques de atención online para especialidades difíciles de cubrir en tu localidad. Revisa cada perfil autorizado y su propuesta.</p>
             <TextLink href="/centros-medicos">Ver cómo buscar especialistas</TextLink>
           </article>
           <article className="audience-tile audience-tile--professional">
             <p className="marketing-kicker">Profesionales especialistas</p>
-            <h3>Colabora con centros compatibles</h3>
-            <p>Revisa oportunidades según tu disponibilidad. Tú decides si autorizas cada presentación y si las condiciones te convienen.</p>
+            <h3>Lleva tu especialidad a más localidades</h3>
+            <p>Colabora a distancia con distintos centros en los horarios que elijas. Tú decides si autorizas la presentación y si las condiciones te convienen.</p>
             <TextLink href="/profesionales">Ver cómo colaborar como especialista</TextLink>
           </article>
         </div>

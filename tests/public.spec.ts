@@ -4,10 +4,13 @@ const routes = ["como-funciona", "centros-medicos", "profesionales", "especialid
 
 test("inicio con acceso a ambas audiencias", async ({ page }) => {
   await page.goto("/")
-  await expect(page.getByRole("heading", { name: "Conectamos centros y especialistas." })).toBeVisible()
+  await expect(page.getByText("Especialistas por telemedicina", { exact: true })).toBeInViewport()
+  await expect(page.getByRole("heading", { name: "Más especialidades para tu centro médico, sin límites geográficos." })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Conectamos especialistas. Ampliamos tu atención." })).toBeVisible()
   await page.getByRole("link", { name: "Encontrar especialistas", exact: true }).click()
-  await expect(page.getByRole("heading", { name: "Encuentra especialistas para tu centro médico" })).toBeVisible()
-  await expect(page.getByLabel("Especialidad requerida")).toHaveValue("Cardiología")
+  await expect(page.getByRole("heading", { name: "Suma especialidades a tu centro por telemedicina" })).toBeVisible()
+  await expect(page.getByLabel("Especialidad requerida")).toHaveValue("Psiquiatría")
+  await expect(page.getByLabel("Modalidad de atención")).toHaveValue("Telemedicina")
   await expect(page.getByLabel("Especialidad requerida")).toHaveAttribute("readonly", "")
   await page.getByRole("link", { name: "Ver cómo se crea una solicitud", exact: true }).click()
   await expect(page).toHaveURL(/\/centros-medicos#solicitud$/)
@@ -18,8 +21,46 @@ test("inicio con acceso a ambas audiencias", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Oportunidades de colaboración" })).toBeVisible()
   await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Profesionales", exact: true }).click()
   await expect(page.getByText("Oportunidades compatibles", { exact: true })).toBeVisible()
+  await expect(page.locator("figure").first()).toContainText("Telemedicina")
   await page.getByRole("link", { name: "Crear perfil profesional", exact: true }).click()
   await expect(page.getByRole("radio", { name: "Profesional", exact: true })).toBeChecked()
+})
+
+test("el gráfico de colaboración online conserva el texto completo en cada tarjeta", async ({ page }) => {
+  await page.goto("/")
+  const board = page.getByRole("figure", { name: /Cómo se construye una colaboración/ })
+  const cards = board.locator(".collaboration-source, .collaboration-review, .collaboration-outcome")
+  const copy = [
+    ["Centro médico", "Necesita un especialista", "Atención online · Martes AM"],
+    ["Especialista", "Disponible para atención online", "Telemedicina · Martes AM"],
+    ["Redvia revisa la compatibilidad", "Especialidad, modalidad online y disponibilidad"],
+    ["Propuesta de colaboración", "Las partes revisan las condiciones y coordinan la atención online."],
+  ]
+  for (const [index, lines] of copy.entries()) {
+    for (const line of lines) await expect(cards.nth(index).getByText(line, { exact: true })).toBeVisible()
+  }
+  await expect(board).not.toContainText(/cardiología|psiquiatría|presencial/i)
+  await page.evaluate(() => document.fonts.ready)
+  for (const [width, scale] of [[320, 100], [320, 150], [320, 200], [390, 100], [390, 200], [768, 100], [900, 100], [1440, 100]]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.evaluate((percent) => { document.documentElement.style.fontSize = percent + "%" }, scale)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `Ancho de página a ${scale} %`).toBe(width)
+    const clipped = await cards.evaluateAll((elements) => elements.flatMap((card) => {
+      const bounds = card.getBoundingClientRect()
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT)
+      const outside = []
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent?.trim()) continue
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        const lines = Array.from(range.getClientRects())
+        if (lines.some((line) => line.left < bounds.left - 1 || line.right > bounds.right + 1 ||
+          line.top < bounds.top - 1 || line.bottom > bounds.bottom + 1)) outside.push(node.textContent)
+      }
+      return outside
+    }))
+    expect(clipped, `Texto cortado a ${width} px con letra al ${scale} %`).toEqual([])
+  }
 })
 
 test("páginas corporativas y filtros tienen rutas funcionales", async ({ page }) => {
@@ -30,7 +71,9 @@ test("páginas corporativas y filtros tienen rutas funcionales", async ({ page }
   }
   await page.goto("/preguntas-frecuentes")
   await page.getByText("¿Qué hace Redvia Salud?", { exact: true }).click()
-  await expect(page.getByText("Redvia coordina oportunidades de colaboración", { exact: false })).toBeVisible()
+  await expect(page.getByText("Redvia conecta a los centros médicos con especialistas que pueden atender online.", { exact: false })).toBeVisible()
+  await page.getByText("¿Quién presta la atención online y organiza la videollamada?", { exact: true }).click()
+  await expect(page.getByText("El especialista realiza la prestación médica y Redvia coordina la relación comercial.", { exact: false })).toBeVisible()
   await page.goto("/especialidades")
   await page.getByRole("link", { name: "Cardiología", exact: true }).click()
   await expect(page.getByRole("combobox", { name: "Especialidad", exact: true })).toHaveValue("cardiologia")
@@ -72,6 +115,10 @@ test("etapas del proceso con teclado y preferencia de movimiento reducido", asyn
   await page.getByRole("link", { name: "Conocer cómo funciona", exact: true }).click()
   const stages = page.locator("main details")
   await expect(stages.first()).toHaveAttribute("open", "")
+  await expect(page.getByText("Ejemplo ilustrativo · Psiquiatría infantojuvenil")).toBeVisible()
+  await expect(stages.first().getByLabel("Título de la solicitud")).toHaveValue("Psiquiatría infantojuvenil")
+  await expect(stages.first().getByLabel("Modalidad de atención")).toHaveValue("Telemedicina")
+  await expect(stages.first().getByLabel("Bloques de atención")).toHaveValue("Martes AM")
   await stages.nth(1).locator("summary").press("Enter")
   await expect(stages.nth(1)).toHaveAttribute("open", "")
   await expect(stages.first()).not.toHaveAttribute("open", "")

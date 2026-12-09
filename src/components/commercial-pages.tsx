@@ -9,18 +9,18 @@ type PageCopy = { title: string; summary: string; body?: string }
 const stages = [
   {
     id: "solicitud", label: "Solicitud", title: "Solicitud y perfil", icon: ClipboardList,
-    cue: "El centro define su necesidad",
-    description: "La búsqueda empieza con una necesidad concreta. Redvia revisa los requisitos de la solicitud antes de abrirla como oportunidad.",
+    cue: "El centro define el bloque online",
+    description: "Un centro de Valparaíso quiere incorporar psiquiatría infantojuvenil por telemedicina los martes por la mañana. Redvia revisa la solicitud antes de abrir la búsqueda.",
     roles: [
-      ["Centro médico", "Crea un borrador con la especialidad, modalidad, horarios y experiencia necesaria. Después lo envía a revisión."],
-      ["Profesional", "Define sus especialidades, preferencias de colaboración y disponibilidad semanal."],
+      ["Centro médico", "Selecciona Psiquiatría en el catálogo, precisa el requisito infantojuvenil y elige Telemedicina y Martes AM."],
+      ["Profesional", "Indica su especialidad, que puede atender a distancia desde Concepción y qué bloques tiene disponibles."],
     ],
     Example: RequestExample,
   },
   {
     id: "compatibilidad", label: "Compatibilidad", title: "Evaluación y presentación", icon: ShieldCheck,
     cue: "Redvia revisa las coincidencias",
-    description: "Redvia compara especialidad, ubicación, modalidad, horarios, experiencia y preferencias. Antes de presentar un perfil, comprueba la especialidad en el registro oficial.",
+    description: "Para un bloque online, el centro y el especialista pueden estar en regiones distintas. Redvia contrasta la modalidad, el horario, la experiencia y las preferencias. Comprueba en el registro oficial que la especialidad inscrita corresponde al requisito infantojuvenil.",
     roles: [
       ["Profesional", "Puede manifestar interés en una oportunidad compatible y decidir si autoriza la presentación a ese centro."],
       ["Centro médico", "Consulta el perfil cuando el profesional autoriza compartirlo y Redvia aprueba la presentación."],
@@ -30,10 +30,10 @@ const stages = [
   {
     id: "propuesta", label: "Propuesta", title: "Propuesta y negociación", icon: Handshake,
     cue: "Ambas partes revisan las condiciones",
-    description: "Cuando la presentación está autorizada, Redvia puede emitir una propuesta con las condiciones de colaboración. Centro y profesional consultan la misma versión en sus portales.",
+    description: "Tras la presentación autorizada, Redvia coordina una propuesta para el bloque de telemedicina de los martes. El centro y el especialista reciben la misma versión con el horario, las condiciones de pago y la vigencia.",
     roles: [
       ["Centro y profesional", "Pueden aceptar, rechazar o enviar una contrapropuesta con cambios sobre las condiciones vigentes."],
-      ["Redvia", "Acompaña la negociación y el seguimiento de las versiones."],
+      ["Redvia", "Coordina las condiciones comerciales, incluida la comisión cuando corresponde, y da seguimiento a cada respuesta."],
     ],
     Example: ProposalExample,
   },
@@ -42,7 +42,7 @@ const stages = [
     cue: "La colaboración se formaliza si hay aceptación mutua",
     description: "El acuerdo se genera cuando centro y profesional aceptan la misma versión. Queda pendiente de firma mientras se formaliza la colaboración.",
     roles: [
-      ["Centro y profesional", "Consultan las condiciones pactadas, su vigencia y los documentos asociados."],
+      ["Centro y profesional", "Consultan lo pactado y organizan el inicio de la atención online, incluido el medio que utilizarán para atender."],
       ["Redvia", "Registra el documento de formalización y activa el acuerdo cuando corresponde."],
     ],
     Example: AgreementExample,
@@ -57,9 +57,10 @@ export function ProcessPage({ title, summary, body }: PageCopy) {
           <h1 className="marketing-title">{title}</h1>
           <p className="marketing-lede">{summary}</p>
         </div>
-        <div className="journey-origins" aria-label="Puntos de partida" role="group">
-          <div><Building2 size={20} aria-hidden="true" /><span><strong>Centro médico</strong>Describe la atención que necesita</span></div>
-          <div><Stethoscope size={20} aria-hidden="true" /><span><strong>Profesional especialista</strong>Indica cómo y cuándo puede colaborar</span></div>
+        <div className="journey-origins" aria-labelledby="caso-ilustrativo" role="group">
+          <p id="caso-ilustrativo">Ejemplo ilustrativo · Psiquiatría infantojuvenil</p>
+          <div><Building2 size={20} aria-hidden="true" /><span><strong>Centro en Valparaíso</strong>Busca cubrir los martes AM por telemedicina.</span></div>
+          <div><Stethoscope size={20} aria-hidden="true" /><span><strong>Especialista en Concepción</strong>Puede atender a distancia ese mismo bloque.</span></div>
         </div>
         <JourneyNavigation>
           <ol>{stages.map(({ id, label, icon: Icon, cue }) => <li key={id}>
@@ -74,8 +75,8 @@ export function ProcessPage({ title, summary, body }: PageCopy) {
     </section>
     <section className="shell marketing-section journey-details" aria-labelledby="recorrido">
       <div className="journey-details-intro">
-        <h2 className="marketing-heading" id="recorrido">De un borrador a un eventual acuerdo</h2>
-        <p className="marketing-copy whitespace-pre-line">{body || "Abre cada etapa para ver qué decide cada parte y cómo se refleja en la plataforma."}</p>
+        <h2 className="marketing-heading" id="recorrido">De la solicitud de telemedicina al acuerdo</h2>
+        <p className="marketing-copy whitespace-pre-line">{body || "Recorre el caso de psiquiatría infantojuvenil. En cada etapa puedes ver qué revisa Redvia y qué decisiones corresponden al centro y al especialista."}</p>
       </div>
       <div className="journey-steps">
         {stages.map(({ id, title, icon: Icon, description, roles, Example }, index) => <details key={id} name="etapas-colaboracion" open={index === 0}>
@@ -122,14 +123,14 @@ export function CenterPage({ title, summary, body }: PageCopy) {
     </section>
     <section className="shell marketing-section audience-workflow" id="solicitud">
       <div>
-        <h2 className="marketing-heading">La búsqueda parte de tu agenda</h2>
-        <p className="marketing-copy whitespace-pre-line">{body || "Planifica qué atención incorporar según los espacios, los horarios y la modalidad que tu centro puede ofrecer."}</p>
+        <h2 className="marketing-heading">Amplía tu oferta más allá de tu comuna</h2>
+        <p className="marketing-copy whitespace-pre-line">{body || "Si una especialidad es difícil de cubrir en tu localidad, puedes abrir un bloque online con un profesional de otra región. Tu centro define la necesidad y Redvia coordina la búsqueda."}</p>
         <TextLink href="/como-funciona#etapa-solicitud">Conocer cómo funciona</TextLink>
       </div>
       <ol className="value-path">
-        <li><ClipboardList size={23} aria-hidden="true" /><div><h3>Delimita la necesidad</h3><p>Guarda la especialidad, los bloques y los requisitos como borrador antes de enviar la búsqueda a Redvia.</p></div></li>
-        <li><ShieldCheck size={23} aria-hidden="true" /><div><h3>Evalúa un perfil con contexto</h3><p>Redvia revisa la compatibilidad. Si autoriza una presentación con el consentimiento del profesional, ves su perfil desde la solicitud.</p></div></li>
-        <li><FileCheck2 size={23} aria-hidden="true" /><div><h3>Mantén el seguimiento en un lugar</h3><p>Consulta el estado de cada búsqueda y las propuestas de tu centro sin perder el contexto de la solicitud.</p></div></li>
+        <li><ClipboardList size={23} aria-hidden="true" /><div><h3>Abre nuevos bloques de atención</h3><p>Elige la especialidad, la modalidad de telemedicina y los horarios que quieres incorporar a tu agenda.</p></div></li>
+        <li><ShieldCheck size={23} aria-hidden="true" /><div><h3>Considera especialistas de otras regiones</h3><p>Redvia revisa la especialidad y el horario para atender online. Con la autorización del profesional y la aprobación de Redvia, puedes consultar su perfil.</p></div></li>
+        <li><FileCheck2 size={23} aria-hidden="true" /><div><h3>Coordina una propuesta con Redvia</h3><p>Revisa en un solo lugar qué bloque se propone, qué condiciones plantea el especialista y en qué estado está la negociación.</p></div></li>
       </ol>
     </section>
     <section className="audience-review">
@@ -137,7 +138,7 @@ export function CenterPage({ title, summary, body }: PageCopy) {
         <ProposalExample />
         <div>
           <h2 className="marketing-heading">Evalúa las condiciones antes de comprometer tu agenda</h2>
-          <p className="marketing-copy">Revisa modalidad, pagos y vigencia en la misma propuesta que recibe el especialista. Desde el portal puedes responder o plantear cambios y volver a consultar qué se acordó.</p>
+          <p className="marketing-copy">Tú y el especialista revisan el bloque online, los pagos y la vigencia en una misma propuesta. Puedes responder o plantear cambios antes de incorporar la especialidad a tu oferta.</p>
           <TextLink href="/como-funciona#etapa-propuesta">Ver cómo se revisa una propuesta</TextLink>
         </div>
       </div>
@@ -164,8 +165,8 @@ export function ProfessionalPage({ title, summary, body }: PageCopy) {
     </section>
     <section className="shell marketing-section audience-workflow" id="privacidad-perfil">
       <div>
-        <h2 className="marketing-heading">Decide dónde y cómo colaborar</h2>
-        <p className="marketing-copy whitespace-pre-line">{body || "Evalúa si una búsqueda encaja con tu horario y modalidad de atención antes de manifestar interés. Puedes ajustar tu disponibilidad o pausar las coincidencias desde tu perfil."}</p>
+        <h2 className="marketing-heading">Distribuye tus bloques entre distintos centros</h2>
+        <p className="marketing-copy whitespace-pre-line">{body || "Indica en qué horarios puedes atender por telemedicina. Explora oportunidades en otras localidades, ajusta tu disponibilidad o pausa las coincidencias cuando tu agenda esté completa."}</p>
         <TextLink href="/como-funciona#etapa-compatibilidad">Ver cómo se evalúan las coincidencias</TextLink>
       </div>
       <div className="profile-consent">
@@ -179,8 +180,8 @@ export function ProfessionalPage({ title, summary, body }: PageCopy) {
       <div className="shell marketing-section audience-workflow audience-workflow--review">
         <ProposalExample />
         <div>
-          <h2 className="marketing-heading">Revisa qué implica aceptar una colaboración</h2>
-          <p className="marketing-copy">Antes de decidir, consulta las condiciones de pago y la vigencia. Puedes responder con una contrapropuesta y revisar la versión aceptada desde tu portal.</p>
+          <h2 className="marketing-heading">Elige las condiciones de cada colaboración</h2>
+          <p className="marketing-copy">Evalúa por separado el bloque online, las condiciones de pago y la vigencia de cada propuesta. Puedes aceptar, rechazar o enviar una contrapropuesta desde tu portal.</p>
           <TextLink href="/como-funciona#etapa-propuesta">Conocer el proceso de negociación</TextLink>
         </div>
       </div>
@@ -192,6 +193,6 @@ export function ProfessionalPage({ title, summary, body }: PageCopy) {
       </div>
       <TextLink href={registryUrl} external>Consultar el registro oficial</TextLink>
     </section>
-    <ClosingBand title="Prepara tu perfil para nuevas colaboraciones" summary="Indica dónde y cuándo puedes atender para consultar búsquedas compatibles desde tu portal." href="/registro?tipo=profesional" action="Crear perfil profesional" />
+    <ClosingBand title="Prepara tu perfil para nuevas colaboraciones" summary="Registra tu especialidad y los horarios que puedes dedicar a telemedicina." href="/registro?tipo=profesional" action="Crear perfil profesional" />
   </>
 }

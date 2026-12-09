@@ -55,8 +55,8 @@ function AboutPage({ title, summary, body }: PageCopy) {
     <section className="shell marketing-section about-story">
       <h2 className="marketing-heading">Una red que comienza en Valparaíso</h2>
       <div>
-        <p className="marketing-copy whitespace-pre-line">{body || "Acompañamos al centro que busca ampliar su oferta y al especialista que quiere encontrar nuevas oportunidades de colaboración."}</p>
-        {!body && <p className="marketing-copy">Revisamos la compatibilidad de cada oportunidad y ayudamos a que ambas partes definan las condiciones comerciales, ya sea para atención presencial o para telemedicina.</p>}
+        <p className="marketing-copy whitespace-pre-line">{body || "Un centro puede necesitar una especialidad que resulta difícil encontrar en su comuna. La telemedicina permite incorporarla con un profesional que atiende desde otra región."}</p>
+        {!body && <p className="marketing-copy">Redvia coordina la búsqueda, la presentación autorizada y las condiciones comerciales. El centro y el especialista organizan la prestación médica y el medio de atención.</p>}
         <TextLink href="/como-funciona">Conoce cómo trabajamos</TextLink>
       </div>
     </section>
@@ -64,8 +64,9 @@ function AboutPage({ title, summary, body }: PageCopy) {
 }
 
 const faqs = [
-  ["¿Qué hace Redvia Salud?", "Redvia coordina oportunidades de colaboración entre centros médicos y profesionales especialistas. Revisa coincidencias y apoya la negociación y el seguimiento comercial."],
-  ["¿En qué lugares opera Redvia?", "El trabajo comienza en la Región de Valparaíso. Las solicitudes se organizan por comuna y región, y las colaboraciones pueden ser presenciales o por telemedicina."],
+  ["¿Qué hace Redvia Salud?", "Redvia conecta a los centros médicos con especialistas que pueden atender online. Revisa la compatibilidad, coordina las presentaciones y acompaña la negociación comercial."],
+  ["¿Puede el especialista atender desde otra región?", "Sí. Comenzamos con centros en la Región de Valparaíso. Para una colaboración por telemedicina, el especialista puede estar en otra región de Chile si cumple los requisitos y tiene disponibilidad."],
+  ["¿Quién presta la atención online y organiza la videollamada?", "El centro médico y el especialista acuerdan cómo organizar la atención y qué medio utilizarán. El especialista realiza la prestación médica y Redvia coordina la relación comercial."],
   ["¿Cómo verifican a los profesionales?", "El equipo consulta el Registro Nacional de Prestadores Individuales de Salud para constatar la habilitación y las especialidades inscritas. El resultado se registra por especialidad."],
   ["¿Quién puede ver mi perfil profesional?", "Tú y el equipo autorizado de Redvia pueden consultar tu perfil. Un centro accede a los datos profesionales necesarios para evaluar una colaboración cuando tú autorizas esa presentación y Redvia la aprueba."],
   ["¿Cómo se definen las condiciones del acuerdo?", "Centro y profesional revisan la misma versión de la propuesta. Cada colaboración puede tener su modalidad, vigencia, arancel, comisión y condiciones de pago."],
