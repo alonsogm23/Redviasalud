@@ -1,8 +1,5 @@
 import Image from "next/image"
-import {
-  ArrowDown, ArrowRight, Building2, Check, ClipboardList, FileCheck2, Handshake, ShieldCheck, Stethoscope,
-  type LucideIcon,
-} from "lucide-react"
+import { ArrowDown, ArrowRight, Building2, Check, Handshake, Stethoscope } from "lucide-react"
 import { Field, Input } from "@/components/ui/fields"
 import { collaborationLabel, modalityLabel, shifts, specialtyLabel, statusLabel } from "@/lib/catalog"
 
@@ -48,16 +45,14 @@ export function CollaborationBoard() {
   </figure>
 }
 
-function ExamplePanel({ title, icon: Icon, status, children, next }: {
+function ExamplePanel({ title, status, children, next }: {
   title: string
-  icon: LucideIcon
   status?: string
   children: React.ReactNode
   next?: string
 }) {
-  return <figure className="surface interface-example">
+  return <figure className="interface-example">
     <figcaption className="interface-example-header">
-      <span className="interface-example-icon"><Icon size={20} aria-hidden="true" /></span>
       <div><span className="interface-example-label">Ejemplo de la interfaz</span><strong>{title}</strong></div>
       {status && <span className="interface-example-state">{status}</span>}
     </figcaption>
@@ -73,7 +68,7 @@ function ExampleValues({ values }: { values: Array<[string, string]> }) {
 }
 
 export function RequestExample() {
-  return <ExamplePanel title="Nueva solicitud" icon={ClipboardList} status={statusLabel.draft} next="El centro envía la solicitud a revisión">
+  return <ExamplePanel title="Nueva solicitud" status={statusLabel.draft} next="El centro envía la solicitud a revisión">
     <div className="interface-example-form">
       <Field label="Título de la solicitud" className="interface-example-full"><Input value={example.title} readOnly tabIndex={-1} /></Field>
       <Field label="Especialidad requerida"><Input value={example.specialty} readOnly tabIndex={-1} /></Field>
@@ -85,7 +80,7 @@ export function RequestExample() {
 }
 
 export function CompatibilityExample() {
-  return <ExamplePanel title="Coincidencias" icon={ShieldCheck} next="La presentación requiere autorización del profesional y aprobación de Redvia">
+  return <ExamplePanel title="Coincidencias" next="La presentación requiere autorización del profesional y aprobación de Redvia">
     <ul className="interface-checks">
       {[
         ["Especialidad requerida", example.specialty],
@@ -97,7 +92,7 @@ export function CompatibilityExample() {
 }
 
 export function OpportunityExample() {
-  return <ExamplePanel title="Oportunidades compatibles" icon={Stethoscope} next="Desde el portal puedes manifestar interés en la búsqueda">
+  return <ExamplePanel title="Oportunidades compatibles" next="Desde el portal puedes manifestar interés en la búsqueda">
     <strong className="interface-example-subject">{example.title}</strong>
     <ExampleValues values={[
       ["Localidad del centro", example.commune], ["Modalidad", example.modality],
@@ -107,7 +102,7 @@ export function OpportunityExample() {
 }
 
 export function ProposalExample() {
-  return <ExamplePanel title="Propuesta de colaboración" icon={Handshake} status={statusLabel.negotiating} next="Cada parte puede responder sobre la versión vigente">
+  return <ExamplePanel title="Propuesta de colaboración" status={statusLabel.negotiating} next="Cada parte puede responder sobre la versión vigente">
     <ExampleValues values={[
       ["Forma de colaboración", example.collaboration], ["Vigencia", "Fechas que revisan ambas partes"],
       ["Condiciones de pago", "Plazos y modalidad de pago"], ["Arancel y comisión", "Se indican cuando corresponde"],
@@ -117,7 +112,7 @@ export function ProposalExample() {
 }
 
 export function AgreementExample() {
-  return <ExamplePanel title="Detalle del acuerdo" icon={FileCheck2} status={statusLabel.pending_signature} next="Redvia registra la formalización y activa el acuerdo">
+  return <ExamplePanel title="Detalle del acuerdo" status={statusLabel.pending_signature} next="Redvia registra la formalización y activa el acuerdo">
     <ExampleValues values={[
       ["Condiciones acordadas", "Versión aceptada por ambas partes"],
       ["Documentos", "Instrumento para formalizar la colaboración"],

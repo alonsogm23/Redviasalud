@@ -247,8 +247,9 @@ const hash = createHash("sha256").update(viewer).digest("base64")
 const policy = `default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'`
 const favicon = await dataUri("/favicon.ico")
 const toolbar = `
-.review-toolbar{background:#edf5f1;color:#143144;border-bottom:1px solid #dce7e3;padding:.45rem 0}
+.review-toolbar{background:#faf9f6;color:#143144;border-bottom:1px solid #dedbd2;padding:.45rem 0}
 .review-toolbar .shell{display:flex;align-items:center;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap}
+#redvia-preview-app main:focus{outline:none}
 .review-legend{display:flex;align-items:center;gap:.55rem;font-size:.81rem}
 .review-legend strong{font-weight:800}.review-legend small{color:#48645f;border-left:1px solid #abc8bd;padding-left:.55rem;font-size:.76rem}
 .review-nav{display:flex;flex-wrap:wrap;gap:.18rem}

@@ -15,7 +15,7 @@ export function AuthPanel({ title, description, children }: { title: string; des
           <div className="auth-fields">{children}</div>
         </div>
         <aside className="auth-aside">
-          <div className="auth-brand"><Brand surface="dark" variant="symbol" /></div>
+          <div className="auth-brand"><Brand variant="symbol" /></div>
           <div>
             <p className="auth-aside-title">Tu espacio de colaboración</p>
             <p className="auth-aside-copy">Gestiona tu perfil, revisa oportunidades y sigue tus acuerdos en el portal de Redvia Salud.</p>

@@ -41,7 +41,7 @@ El botón principal alcanza un contraste de 6,06 a 1 con texto blanco. El texto 
 
 ## Tipografía y componentes
 
-- **Manrope Variable** para títulos. Los títulos de sección usan una escala de 32 a 50,4 px y los títulos de página, de 37,6 a 64 px.
+- **Source Serif 4** para titulares de la web pública, sobre blanco cálido `#FAF9F6`. Los portales y los ejemplos de interfaz usan **Manrope Variable**. [Comparación tipográfica](revision-editorial.md)
 - **DM Sans Variable** para lectura y controles. El cuerpo usa 16 px, las etiquetas 14 px y los pies o notas 12 px.
 - Los **botones** comparten variantes principal, contorno, fantasma e inversa. Las alturas mínimas son 44 px en la variante base, 52 px en la amplia y 36 px en la compacta, con un radio de 8 px.
 - Los **campos** tienen una altura mínima de 44 px y los paneles usan un radio de 16 px. Los bordes claros marcan los límites de las superficies, y los controles interactivos tienen contorno visible al recibir foco.

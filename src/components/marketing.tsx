@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 export function MarketingLink({
   href, children, variant = "primary", className,
-}: { href: string; children: React.ReactNode; variant?: "primary" | "outline" | "light"; className?: string }) {
+}: { href: string; children: React.ReactNode; variant?: "primary" | "outline"; className?: string }) {
   return <Link href={href} className={cn("marketing-button", `marketing-button--${variant}`, className)}>
     {children}<ArrowUpRight size={17} aria-hidden="true" />
   </Link>
@@ -23,9 +23,9 @@ export function TextLink({ href, children, external = false }: { href: string; c
 }
 
 export function PublicTitle({
-  label, title, summary, children, tone = "light",
-}: { label?: string; title: string; summary: string; children?: React.ReactNode; tone?: "light" | "dark" }) {
-  return <section className={`marketing-intro marketing-intro--${tone}`}>
+  label, title, summary, children,
+}: { label?: string; title: string; summary: string; children?: React.ReactNode }) {
+  return <section className="marketing-intro">
     <div className="shell">
       {label && <p className="marketing-kicker">{label}</p>}
       <h1 className="marketing-title">{title}</h1>
@@ -44,7 +44,7 @@ export function ClosingBand({
         <h2>{title}</h2>
         <p>{summary}</p>
       </div>
-      <MarketingLink href={href} variant="light">{action}</MarketingLink>
+      <MarketingLink href={href}>{action}</MarketingLink>
     </div>
   </section>
 }

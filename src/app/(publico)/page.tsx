@@ -1,6 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, ArrowUpRight, Handshake, LockKeyhole, ShieldCheck } from "lucide-react"
+import { ArrowUpRight } from "lucide-react"
 import { CollaborationBoard } from "@/components/collaboration-preview"
 import { ClosingBand, TextLink } from "@/components/marketing"
 
@@ -37,9 +37,9 @@ export default function Home() {
 
     <div className="home-principles">
       <div className="shell home-principles-inner">
-        <Link href="/profesionales#verificacion"><ShieldCheck size={19} aria-hidden="true" /> Verificación de especialidades <ArrowRight size={15} aria-hidden="true" /></Link>
-        <Link href="/profesionales#privacidad-perfil"><LockKeyhole size={18} aria-hidden="true" /> Presentaciones autorizadas <ArrowRight size={15} aria-hidden="true" /></Link>
-        <Link href="/como-funciona#etapa-propuesta"><Handshake size={19} aria-hidden="true" /> Propuestas con seguimiento <ArrowRight size={15} aria-hidden="true" /></Link>
+        <Link href="/profesionales#verificacion"><span>Profesionales verificados<small>Revisión previa a la presentación</small></span><ArrowUpRight size={16} aria-hidden="true" /></Link>
+        <Link href="/profesionales#privacidad-perfil">Conexiones de confianza <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        <Link href="/como-funciona#etapa-propuesta">Acompañamiento personalizado <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
     </div>
 
@@ -70,13 +70,13 @@ export default function Home() {
       <div className="shell marketing-section">
         <h2 className="marketing-heading home-audience-title">Conectamos especialistas. Ampliamos tu atención.</h2>
         <div className="home-audience-grid">
-          <article className="audience-tile audience-tile--center">
+          <article className="audience-tile">
             <p className="marketing-kicker">Centros médicos</p>
             <h3>Incorpora especialistas de otras regiones</h3>
             <p>Abre bloques de atención online para especialidades difíciles de cubrir en tu localidad. Revisa cada perfil autorizado y su propuesta.</p>
             <TextLink href="/interes/centro">Solicitar especialistas online</TextLink>
           </article>
-          <article className="audience-tile audience-tile--professional">
+          <article className="audience-tile">
             <p className="marketing-kicker">Profesionales especialistas</p>
             <h3>Lleva tu especialidad a más localidades</h3>
             <p>Colabora a distancia con distintos centros en los horarios que elijas. Tú decides si autorizas la presentación y si las condiciones te convienen.</p>

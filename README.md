@@ -6,7 +6,9 @@ Redvia Salud ayuda a centros médicos a ampliar su oferta por telemedicina con e
 
 ![Portada de Redvia Salud en la vista HTML](docs/vista-portada.webp)
 
-[Archivo HTML de la plataforma](docs/index.html)
+[Abrir la vista de revisión en GitHub Pages](https://alonsogm23.github.io/Redviasalud/) · [Descargar el HTML](docs/index.html)
+
+[Comparación tipográfica y capturas del refinamiento editorial](docs/revision-editorial.md)
 
 [Comparar el gráfico de telemedicina y ver las páginas en escritorio y móvil](docs/revision-telemedicina.md)
 
