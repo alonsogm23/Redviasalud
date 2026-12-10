@@ -158,19 +158,10 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: clamp(1.7rem, 4vw, 4.1rem);
-  padding-block: clamp(3rem, 5.7vw, 5.55rem);
+  gap: clamp(2.5rem, 4.8vw, 4.5rem);
+  padding-block: clamp(3.75rem, 7vw, 6.5rem) clamp(4rem, 7.5vw, 7rem);
 }
 .home-copy { animation: marketing-enter .45s ease-out both; }
-.home-focus {
-  display: flex;
-  align-items: center;
-  gap: .48rem;
-  margin-bottom: 1.3rem;
-  color: var(--marketing-teal);
-  font-size: .84rem;
-  font-weight: 800;
-}
 .home-title {
   font-size: clamp(2.4rem, 4.35vw, 3.55rem);
   line-height: 1.045;
@@ -186,11 +177,29 @@
   font-size: .83em;
   letter-spacing: -.052em;
 }
-.home-description { margin-top: 1.28rem; max-width: 43ch; color: var(--redvia-muted); font-size: clamp(1rem, 1.4vw, 1.14rem); line-height: 1.58; }
-.home-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; margin-top: 1.65rem; }
-.home-actions .marketing-button { padding-inline: .95rem; }
+.home-description { margin-top: clamp(1.45rem, 2.4vw, 2rem); max-width: 43ch; color: var(--redvia-muted); font-size: clamp(1rem, 1.4vw, 1.14rem); line-height: 1.58; }
+.home-actions { max-width: 29rem; margin-top: clamp(1.85rem, 3vw, 2.65rem); border-block-start: 1px solid var(--redvia-field-line); }
+.home-actions a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .85rem;
+  padding-block: .9rem;
+  border-block-end: 1px solid var(--redvia-field-line);
+  font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+  font-weight: 750;
+  line-height: 1.25;
+}
+.home-action-label { display: block; margin-bottom: .28rem; color: var(--marketing-teal); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.home-actions a:is(:hover, :focus-visible) { color: var(--marketing-teal); }
+.home-actions svg { flex: none; color: var(--marketing-teal); }
+@media (prefers-reduced-motion: no-preference) {
+  .home-actions a { transition: color .18s ease; }
+  .home-actions svg { transition: transform .18s ease; }
+  .home-actions a:is(:hover, :focus-visible) svg { transform: translate(3px, -3px); }
+}
 
-.home-process-link { margin-top: 1.05rem; }
+.home-process-link { margin-top: clamp(1.75rem, 3.2vw, 2.75rem); }
 
 .collaboration-board {
   --flow-connector: #83bdb5;
@@ -247,8 +256,8 @@
 .home-principles a svg { flex: none; color: var(--marketing-teal); }
 .home-principles a svg:last-child { margin-left: auto; color: #5b7876; }
 
-.home-process { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); grid-template-areas: "intro scene" "steps scene"; gap: 1.35rem clamp(2rem, 5.5vw, 5.3rem); align-items: start; }
-.home-process-intro { grid-area: intro; }
+.home-process { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); grid-template-areas: "intro scene" "steps steps"; gap: clamp(2rem, 4vw, 3.5rem) clamp(2rem, 5.5vw, 5.3rem); align-items: start; }
+.home-process-intro { grid-area: intro; align-self: center; }
 .home-process-steps { grid-area: steps; }
 .home-process-steps > a { margin-top: 1.1rem; }
 .telemedicine-scene { grid-area: scene; align-self: center; border: 1px solid var(--marketing-border); border-radius: var(--marketing-radius); background: var(--marketing-paper); overflow: hidden; }
@@ -258,12 +267,10 @@
 .telemedicine-scene dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: .55rem 1rem; margin-top: .6rem; }
 .telemedicine-scene dt { color: var(--marketing-teal); font-size: .84rem; font-weight: 720; }
 .telemedicine-scene dd { font-family: var(--redvia-font-heading); font-weight: 800; font-size: clamp(1.05rem, 1.8vw, 1.4rem); letter-spacing: -.028em; }
-.home-timeline { display: grid; gap: 0; }
-.home-timeline li { display: grid; grid-template-columns: 2.3rem 1fr; gap: 1rem; padding: 1.06rem 0 1.18rem; border-block-end: 1px solid var(--marketing-border); }
-.home-timeline li:first-child { border-block-start: 1px solid var(--marketing-border); }
-.timeline-number { display: grid; place-items: center; min-height: 2.3rem; aspect-ratio: 1; align-self: start; border: 1px solid #cfe5db; border-radius: 50%; background: var(--marketing-mist); color: var(--marketing-teal); font-size: .85rem; font-weight: 800; }
-.home-timeline h3 { font-weight: 800; font-size: 1.07rem; letter-spacing: -.018em; }
-.home-timeline p { margin-top: .28rem; color: var(--redvia-muted); line-height: 1.6; }
+.home-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 3.5rem); list-style: none; }
+.home-stages li { padding-block-start: 1.1rem; border-block-start: 1px solid var(--marketing-border); }
+.home-stages h3 { color: var(--marketing-teal); font-family: Georgia, serif; font-size: clamp(1.8rem, 3vw, 2.65rem); font-weight: 400; line-height: 1.12; letter-spacing: -.03em; }
+.home-stages p { max-width: 32ch; margin-top: .55rem; color: var(--redvia-muted); line-height: 1.6; }
 
 .home-audience { background: var(--marketing-mist); }
 .home-audience-title { max-width: 24ch; margin-bottom: 1.9rem; }
@@ -542,18 +549,15 @@
 
 @media (max-width: 760px) {
   .home-process { grid-template-columns: 1fr; grid-template-areas: "intro" "scene" "steps"; }
+  .home-stages { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {
   .marketing-header-inner { min-height: 68px; }
   .marketing-mobile-nav:not([hidden]) { max-height: calc(100dvh - 68px); }
   .marketing-header .brand { width: min(8.15rem, 45vw); }
-  .home-hero-grid { gap: 1.5rem; padding-block: 1.85rem 2.25rem; }
+  .home-hero-grid { padding-block: 3rem 3.5rem; }
   .home-title { font-size: clamp(1.95rem, 8.9vw, 3.2rem); }
-  .home-focus { margin-bottom: .85rem; }
-  .home-description { margin-top: .85rem; }
-  .home-actions { margin-top: 1.05rem; gap: .5rem; }
-  .home-actions .marketing-button { width: 100%; justify-content: space-between; min-height: 47px; font-size: .86rem; }
   .collaboration-board { padding: .92rem; }
   .collaboration-caption { margin-bottom: .8rem; padding-bottom: .65rem; }
   .collaboration-sources { gap: .48rem; }
@@ -613,7 +617,6 @@
   }
 }
 
-.home-actions .marketing-button { white-space: normal; text-align: left; }
 .lead-note { margin-top: 1.2rem; color: var(--marketing-teal); font-weight: 700; }
 .lead-specialties summary { color: var(--marketing-teal); font-weight: 700; cursor: pointer; }
 .lead-specialties[open] summary { margin-bottom: .75rem; }

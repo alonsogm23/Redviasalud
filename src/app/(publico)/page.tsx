@@ -1,13 +1,13 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, Handshake, LockKeyhole, ShieldCheck, Video } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Handshake, LockKeyhole, ShieldCheck } from "lucide-react"
 import { CollaborationBoard } from "@/components/collaboration-preview"
-import { ClosingBand, MarketingLink, TextLink } from "@/components/marketing"
+import { ClosingBand, TextLink } from "@/components/marketing"
 
 const stages = [
-  { title: "El centro define el bloque online", text: "Indica qué especialidad quiere incorporar y en qué horario necesita atención." },
-  { title: "Redvia coordina la presentación", text: "Revisamos la especialidad y la disponibilidad para telemedicina. El profesional autoriza que presentemos su perfil al centro." },
-  { title: "Ambas partes acuerdan las condiciones", text: "El centro y el especialista evalúan el horario, los pagos y la vigencia antes de formalizar la colaboración." },
+  { title: "Escuchamos", text: "Entendemos las necesidades de tu centro." },
+  { title: "Conectamos", text: "Encontramos especialistas para atención online." },
+  { title: "Coordinamos", text: "Facilitamos una colaboración adaptada a ambas partes." },
 ]
 
 export default function Home() {
@@ -15,14 +15,19 @@ export default function Home() {
     <section className="home-hero">
       <div className="shell home-hero-grid">
         <div className="home-copy">
-          <p className="home-focus"><Video size={18} aria-hidden="true" /> Especialistas por telemedicina</p>
           <h1 className="home-title">Más especialidades para tu centro médico, <span>sin límites geográficos.</span></h1>
           <p className="home-description">
-            Conectamos a tu centro médico con especialistas que atienden online desde otras regiones de Chile. Redvia coordina la búsqueda y las condiciones de colaboración.
+            Conectamos centros médicos con especialistas que atienden online desde distintas regiones de Chile
           </p>
           <div className="home-actions">
-            <MarketingLink href="/interes/centro">Soy centro médico · Necesito especialistas online</MarketingLink>
-            <MarketingLink href="/interes/especialista" variant="outline">Soy especialista · Busco colaboraciones online</MarketingLink>
+            <Link href="/interes/centro">
+              <span><span className="home-action-label">Para centros médicos</span>Incorpora especialistas</span>
+              <ArrowUpRight size={22} aria-hidden="true" />
+            </Link>
+            <Link href="/interes/especialista">
+              <span><span className="home-action-label">Para profesionales</span>Amplía tus oportunidades</span>
+              <ArrowUpRight size={22} aria-hidden="true" />
+            </Link>
           </div>
           <div className="home-process-link"><TextLink href="/como-funciona">Conocer cómo funciona</TextLink></div>
         </div>
@@ -51,10 +56,10 @@ export default function Home() {
         </figcaption>
       </figure>
       <div className="home-process-steps">
-        <ol className="home-timeline">
-          {stages.map(({ title, text }, index) => <li key={title}>
-            <span className="timeline-number" aria-hidden="true">{index + 1}</span>
-            <div><h3>{title}</h3><p>{text}</p></div>
+        <ol className="home-stages" role="list">
+          {stages.map(({ title, text }) => <li key={title}>
+            <h3>{title}</h3>
+            <p>{text}</p>
           </li>)}
         </ol>
         <TextLink href="/como-funciona#recorrido">Recorrer las etapas</TextLink>
