@@ -47,7 +47,8 @@ export const eventLabels: Record<string, string> = {
   content_saved: "Contenido web actualizado",
 }
 
-export function notificationDestination(kind: string, role: string) {
+export function notificationDestination(kind: string, role: string, advanced = true) {
+  if (!advanced && kind !== "contact_received" && kind !== "web_interest_received" && !kind.startsWith("crm_")) return "/portal"
   if (kind.startsWith("proposal_")) return "/portal/propuestas"
   if (kind.startsWith("agreement_")) return "/portal/acuerdos"
   if (kind.startsWith("verification_") && role === "professional") return "/portal/perfil"

@@ -28,6 +28,8 @@ set local role anon;
 select throws_ok($$select * from public.opportunities$$, '42501', null, 'Anon no accede a las solicitudes internas');
 select throws_ok($$select public.receive_contact('Alguien','other@example.com','other','Texto que intenta saltar CAPTCHA')$$,
   '42501', null, 'El RPC de contacto exige acceso de servicio');
+select throws_ok($$select * from public.published_opportunities()$$,'42501',null,'El listado no está expuesto en la API anónima');
+set local role service_role;
 select is((select count(*) from public.published_opportunities('RedviaSQLUnico')), 0::bigint, 'La publicación requiere resumen explícito');
 
 set local role authenticated;
@@ -74,8 +76,9 @@ select lives_ok($$select public.transition_opportunity(current_setting('redvia_t
 select throws_ok($$select public.save_content('nosotros','Nuevo título','Resumen del contenido revisado','Texto', true)$$,
   '42501','FORBIDDEN','Comercial no modifica contenido editorial');
 
-set local role anon;
-select is((select count(*) from public.published_opportunities('RedviaSQLUnico')), 1::bigint, 'Anon ve el resumen aprobado');
+select throws_ok($$select * from public.published_opportunities()$$,'42501',null,'La API de usuarios tampoco expone el listado');
+set local role service_role;
+select is((select count(*) from public.published_opportunities('RedviaSQLUnico')), 1::bigint, 'El servidor ve el resumen aprobado');
 select ok((select not (to_jsonb(o) ?| array['center_id','title','description','requirements']) from public.published_opportunities('RedviaSQLUnico') o),
   'La respuesta pública excluye identidad institucional y campos privados');
 

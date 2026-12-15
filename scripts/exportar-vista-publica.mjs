@@ -81,7 +81,7 @@ async function snapshot(page, path) {
         form.querySelector("[data-service-notice]")?.remove()
         const note = document.createElement("p")
         note.className = "review-note"
-        note.textContent = "Vista de revisión. El envío de datos requiere la aplicación conectada."
+        note.textContent = liveOrigin ? "Para enviar tus datos, abre el formulario seguro." : "Vista de revisión. El envío de datos requiere la aplicación conectada."
         if (liveOrigin) {
           const link = document.createElement("a")
           link.href = liveOrigin + currentPath

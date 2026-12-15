@@ -69,7 +69,7 @@ const faqs = [
   ["¿Necesito una cuenta para manifestar interés?", "Puedes enviar el formulario de centro médico o de especialista sin contraseña. El equipo de Redvia te contacta para conocer tu necesidad."],
   ["¿Puede el especialista atender desde otra región?", "Sí. Comenzamos con centros en la Región de Valparaíso. Para una colaboración por telemedicina, el especialista puede estar en otra región de Chile si cumple los requisitos y tiene disponibilidad."],
   ["¿Quién presta la atención online y organiza la videollamada?", "El centro médico y el especialista acuerdan cómo organizar la atención y qué medio utilizarán. El especialista realiza la prestación médica y Redvia coordina la relación comercial."],
-  ["¿Cómo verifican a los profesionales?", "Antes de presentar un perfil se debe consultar el Registro Nacional de Prestadores Individuales de Salud para comprobar la habilitación y las especialidades inscritas. La revisión se registra por especialidad."],
+  ["¿Cómo verifican a los profesionales?", "Antes de presentar un perfil se debe consultar el Registro Nacional de Prestadores Individuales de Salud para comprobar la habilitación y las especialidades inscritas. Enviar el formulario no acredita una especialidad ni garantiza una colaboración."],
   ["¿Quién puede ver mi perfil profesional?", "El equipo de Redvia usa tus datos para evaluar una posible colaboración. Antes de compartir tu perfil con un centro, te pediremos autorización para esa presentación."],
   ["¿Cómo se definen las condiciones del acuerdo?", "Centro y profesional revisan la misma versión de la propuesta. Cada colaboración puede tener su modalidad, vigencia, arancel, comisión y condiciones de pago."],
   ["¿Puedo reservar o pagar una consulta por Redvia?", "La plataforma apoya la coordinación comercial entre centros y especialistas. Para reservar una consulta o pagar una prestación, debes comunicarte con el centro o profesional que la presta."],
@@ -136,13 +136,13 @@ function LegalPage({ slug, title, summary, body }: Page) {
         <article className="marketing-article">
         <h2>Qué información se utiliza</h2>
         <p>Cuando manifiestas interés, guardamos los datos de contacto, ubicación, especialidades y disponibilidad que indicas junto con tu autorización. El equipo de Redvia los usa para responder y dar seguimiento comercial. Puedes solicitar el retiro de tu autorización mediante el formulario de contacto.</p>
-        <p>El equipo comercial registra tus datos de contacto, ubicación, especialidades, disponibilidad, comunicaciones y condiciones de negociación. Los registros técnicos y de auditoría ayudan a proteger la plataforma y dar seguimiento a cambios.</p>
+        <p>Si nos escribes por contacto, conservamos tu nombre, correo, motivo y mensaje. El equipo puede registrar las comunicaciones y las condiciones negociadas. Los registros técnicos y de auditoría ayudan a proteger la plataforma y dar seguimiento a cambios.</p>
         <h2>Para qué se utiliza</h2>
-        <p>Utilizamos estos datos para administrar cuentas, verificar inscripciones profesionales, coordinar colaboraciones, responder consultas y mantener la seguridad. Puedes solicitar que dejemos de contactarte mediante el formulario de contacto.</p>
+        <p>Utilizamos estos datos para responder consultas, evaluar posibles colaboraciones, coordinar las condiciones comerciales y mantener la seguridad. Puedes solicitar que dejemos de contactarte mediante el formulario de contacto.</p>
         <h2>Acceso y comunicación de datos</h2>
         <p>El acceso se restringe según la función de cada usuario. Ante una posible colaboración, el centro recibe los datos profesionales necesarios después del consentimiento del profesional y la aprobación de Redvia. Los proveedores de infraestructura, autenticación, verificación de formularios y entrega de correo procesan información para prestar esos servicios.</p>
         <h2>Conservación y derechos</h2>
-        <p>Conservamos los datos durante el tiempo necesario para gestionar la cuenta, los acuerdos, la seguridad y las obligaciones aplicables. Puedes solicitar acceso, rectificación o eliminación de datos, o consultar por cualquier otro derecho aplicable, mediante el <Link href="/contacto">formulario de contacto</Link>. Puedes retirar el consentimiento para compartir un perfil contactando al equipo.</p>
+        <p>Conservamos los datos durante el tiempo necesario para gestionar las solicitudes, los acuerdos, la seguridad y las obligaciones aplicables. Puedes solicitar acceso, rectificación o eliminación de datos, o consultar por cualquier otro derecho aplicable, mediante el <Link href="/contacto">formulario de contacto</Link>. Puedes retirar el consentimiento para compartir un perfil contactando al equipo.</p>
         <h2>Datos de pacientes</h2>
         <p>Utiliza la plataforma solo para información necesaria para la coordinación comercial. Evita adjuntar o ingresar fichas, datos clínicos o información de pacientes.</p>
       </article>

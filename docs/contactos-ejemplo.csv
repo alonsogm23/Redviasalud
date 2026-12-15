@@ -1,0 +1,3 @@
+tipo;nombre;correo;fuente;fecha;region;especialidad;prioridad
+centro;Centro de ejemplo;centro@example.test;Reunión solicitada;2026-01-15;VS;Cardiología;alta
+especialista;Profesional de ejemplo;especialista@example.test;Contacto directo;2026-02-18;BI;psiquiatria;normal

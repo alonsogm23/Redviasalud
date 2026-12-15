@@ -7,7 +7,7 @@ import { MarketingLink, PublicTitle, TextLink } from "@/components/marketing"
 import { Button } from "@/components/ui/button"
 import { Field, Input, Select } from "@/components/ui/fields"
 import { modalityLabel, regionLabel, regions, specialties, specialtyLabel } from "@/lib/catalog"
-import { publicClient } from "@/lib/supabase/server"
+import { serviceClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = { title: "Oportunidades de colaboración" }
 export const dynamic = "force-dynamic"
@@ -18,7 +18,7 @@ export default async function Opportunities({ searchParams }: { searchParams: Pr
   const search = typeof params.buscar === "string" ? params.buscar.trim().slice(0, 100) : ""
   const spec = typeof params.especialidad === "string" && Object.hasOwn(specialtyLabel, params.especialidad) ? params.especialidad : ""
   const region = typeof params.region === "string" && Object.hasOwn(regionLabel, params.region) ? params.region : ""
-  const client = publicClient()
+  const client = serviceClient()
   const response = await client?.rpc("published_opportunities", { p_search: search, p_specialty: spec || null, p_region: region || null })
   const results = (response?.data ?? []) as { id: string; specialty_code: string; modality: string; region: string; commune: string; summary: string }[]
 

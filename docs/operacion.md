@@ -1,10 +1,12 @@
 # Operación y despliegue
 
+Para la primera versión comercial sigue la [guía de lanzamiento](lanzamiento-comercial.md). Esta referencia incluye los módulos avanzados. Mantén desactivados el registro de usuarios y las invitaciones en producción durante la primera fase.
+
 ## Entornos
 
 - **Desarrollo** usa Supabase local, datos sintéticos y Mailpit.
 - **Pruebas** usa Supabase local desechable en CI. Para pruebas alojadas, crea un proyecto Supabase y un entorno Vercel Preview propios, con claves y dominio de pruebas.
-- **Producción** requiere un proyecto Supabase aislado y un proyecto Vercel conectado a GitHub. Configura Node.js 24 y administra las variables por entorno. Usa un plan de Vercel con cron de cinco minutos, o gestiona el programador fuera de Vercel con la misma autorización.
+- **Producción** requiere un proyecto Supabase aislado y un servidor Next.js, por ejemplo un proyecto Vercel conectado a GitHub. Configura Node.js 24 y administra las variables por entorno. Usa un plan de Vercel con cron de cinco minutos, o gestiona el programador fuera de Vercel con la misma autorización.
 
 Configura los valores requeridos en Vercel y en Supabase. Los archivos con claves locales se excluyen de Git.
 
@@ -21,7 +23,7 @@ Configura los valores requeridos en Vercel y en Supabase. Los archivos con clave
 ## PostgreSQL, Auth y Storage
 
 1. Ejecuta las migraciones en pruebas y comprueba la suite completa. Para proyectos de Supabase alojados, enlaza cada proyecto usando su referencia desde un entorno autorizado y aplica `npx supabase db push`. Revisa el destino antes de aplicar cambios. Las migraciones crean la estructura y el bucket privado `agreements`.
-2. En Supabase Auth habilita registro con correo confirmado, longitud mínima de 12 caracteres y verificación TOTP. Configura la URL del sitio con el dominio canónico y autoriza la URL exacta `/auth/confirm` para ese entorno. Carga las plantillas de [confirmación](../supabase/templates/confirmation.html) y [recuperación](../supabase/templates/recovery.html).
+2. En Supabase Auth usa contraseñas de al menos 12 caracteres y verificación TOTP. Habilita el registro con correo confirmado solo al lanzar el portal avanzado. Configura la URL del sitio con el dominio canónico y autoriza la URL exacta `/auth/confirm` para ese entorno. Carga las plantillas de [confirmación](../supabase/templates/confirmation.html) y [recuperación](../supabase/templates/recovery.html).
 3. Configura SMTP para el correo de Auth. Si usas Resend también para SMTP, establece sus credenciales en Supabase. Usa configuración de remitente y cuotas independiente por entorno.
 4. Habilita Turnstile en los ajustes de CAPTCHA de Supabase Auth con la clave secreta correspondiente al widget. Auth consume el token de registro, acceso y recuperación. El formulario público verifica sus propios tokens con el mismo proveedor. Agrega el dominio de cada entorno al widget que le corresponda.
 5. Prueba que se reciben los correos de registro, recuperación y actividad. Verifica que los enlaces apunten al dominio correcto y que los documentos sigan siendo privados. Para el cron, valida respuestas, reclamación de la cola y entregas en el proveedor. En pruebas, limita los destinatarios a cuentas de verificación.
@@ -39,7 +41,7 @@ where id = '<UUID verificado de la cuenta>'::uuid;
 
 Verifica que se actualizó una cuenta. El usuario inicia sesión y enrola TOTP en la pantalla de seguridad. Las funciones internas exigen MFA en la base de datos. La recuperación de un segundo factor del personal requiere un proceso de verificación de identidad por la administración de la organización antes de modificar métodos de autenticación en Supabase.
 
-Para las siguientes altas, utiliza Configuración del portal administrativo. El trabajador acepta con correo confirmado y segundo factor. Desde esa misma pantalla puedes cambiar o revocar permisos.
+En el modo avanzado, para las siguientes altas utiliza Configuración del portal administrativo. El trabajador acepta con correo confirmado y segundo factor. Desde esa misma pantalla puedes cambiar o revocar permisos.
 
 ## Captación y seguimiento
 

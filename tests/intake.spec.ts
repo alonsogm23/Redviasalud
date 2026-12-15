@@ -4,7 +4,9 @@ import { createClient } from "@supabase/supabase-js"
 
 test("captación anónima, persistencia, duplicados y aviso al equipo",async({page,request})=>{
   test.skip(process.env.REDVIA_TEST_SUPABASE!=="1","Requiere Supabase y Mailpit locales.")
-  test.setTimeout(150000)
+  test.setTimeout(180000)
+  await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js*",route=>route.fulfill({contentType:"application/javascript",body:
+    "window.turnstile={render(el){const f=document.createElement('input');f.type='hidden';f.name='cf-turnstile-response';f.value='synthetic-widget-token';el.append(f);return 'test';},remove(){},reset(){}};"}))
   const db=new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!)
   if(db.protocol!=="http:"||!["localhost","127.0.0.1"].includes(db.hostname)||process.env.REDVIA_ENV!=="development") throw new Error("Se requiere una base local")
   const service=createClient(db.href,process.env.SUPABASE_SECRET_KEY!,{auth:{persistSession:false}})
@@ -18,10 +20,16 @@ test("captación anónima, persistencia, duplicados y aviso al equipo",async({pa
     user_metadata: { account_role: "admin", display_name: "Equipo Prueba", terms_version: "2026-12-08" } })
   expect(account.error).toBeNull()
   const adminId = account.data.user!.id
+  // User metadata alone must never grant access to the commercial launch.
+  await page.goto("/ingresar")
+  await page.getByLabel("Correo electrónico", { exact: true }).fill(email)
+  await page.getByLabel("Contraseña", { exact: true }).fill(password)
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click()
+  await expect(page.locator("main").getByRole("alert")).toContainText("reservado al equipo")
+  await page.goto("/portal/crm")
+  await expect(page).toHaveURL(/\/ingresar$/)
   const promoted = await service.from("profiles").update({ role: "admin" }).eq("id", adminId).select("id").single()
   expect(promoted.error).toBeNull()
-  await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js*",route=>route.fulfill({contentType:"application/javascript",body:
-    "window.turnstile={render(el){const f=document.createElement('input');f.type='hidden';f.name='cf-turnstile-response';f.value='synthetic-widget-token';el.append(f);return 'test';},remove(){},reset(){}};"}))
   async function fill(target:Page,center:boolean){
     await target.goto("/interes/"+(center?"centro":"especialista"))
     await target.getByLabel(center?"Nombre institucional":"Nombre completo",{exact:true}).fill((center?"Centro sintético ":"Especialista sintético ")+tag)
@@ -89,6 +97,8 @@ test("captación anónima, persistencia, duplicados y aviso al equipo",async({pa
   await expect(page.locator('[name="cf-turnstile-response"]')).toHaveValue("synthetic-widget-token")
   await page.getByRole("button", { name: "Enviar mensaje" }).click()
   await expect(page.getByText(/Recibimos tu mensaje/)).toBeVisible()
+  const stored = await service.from("contact_messages").select("message,status").eq("email","contacto-"+tag+"@example.com").single()
+  expect(stored.data).toMatchObject({ message, status:"new" })
   const notices = await service.from("notifications").select("kind").eq("recipient_id",adminId)
   expect(notices.data?.map(n => n.kind)).toEqual(expect.arrayContaining(["contact_received","web_interest_received"]))
   expect((await anonymous.rpc("commercial_metrics")).error).toBeTruthy()
@@ -107,6 +117,8 @@ test("captación anónima, persistencia, duplicados y aviso al equipo",async({pa
   for (const id of confirmations) await expect(page.locator('a[href="/portal/crm/'+id+'"]')).toBeVisible()
   await page.goto("/portal/contactos")
   await expect(page.getByText(message, { exact:true })).toBeVisible()
+  await page.goto("/portal/acuerdos")
+  await expect(page.getByRole("heading", { name: "Página no encontrada" })).toBeVisible()
   await page.goto("/portal/crm?buscar="+tag)
   for (const id of confirmations) await expect(page.locator('a[href="/portal/crm/'+id+'"]')).toBeVisible()
   await page.getByRole("link",{name:new RegExp("Centro sintético "+tag)}).click()

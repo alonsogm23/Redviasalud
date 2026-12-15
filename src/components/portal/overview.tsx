@@ -150,7 +150,7 @@ export async function NotificationsPage({ session }: { session: PortalSession })
       events.some((notice) => !notice.read_at) && <QuickAction intent="notifications_read" submit="Marcar todas como leídas" />
     } />
     {events.length ? <div className="surface divide-y divide-line">{events.map((item) =>
-      <RecordLink key={item.id} href={notificationDestination(item.kind, session.role)} title={eventLabels[item.kind] ?? "Actualización de tu cuenta"}
+      <RecordLink key={item.id} href={notificationDestination(item.kind, session.role, advancedPortal)} title={eventLabels[item.kind] ?? "Actualización de tu cuenta"}
         meta={date.format(new Date(item.occurred_at))}
         status={!item.read_at && <span className="rounded-full bg-mint px-2 py-1 text-xs font-bold text-accent">Sin leer</span>} />,
     )}</div> : <Empty title="Aún no tienes notificaciones">Las actualizaciones del portal aparecerán aquí.</Empty>}
