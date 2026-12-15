@@ -1,3 +1,5 @@
+import { advancedPortal } from "@/lib/env"
+import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Building2, Stethoscope } from "lucide-react"
@@ -9,6 +11,7 @@ import { registerAccount } from "@/lib/auth-actions"
 export const metadata: Metadata = { title: "Crear cuenta" }
 
 export default async function Register({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
+  if (!advancedPortal) notFound()
   const { tipo } = await searchParams
   return <AuthPanel title="Crea tu cuenta" description="Selecciona cómo quieres participar en Redvia Salud.">
     <ActionForm action={registerAccount} submit="Crear cuenta" captcha>

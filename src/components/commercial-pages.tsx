@@ -41,10 +41,10 @@ const stages = [
   {
     id: "acuerdo", label: "Acuerdo", title: "Aceptación y acuerdo",
     cue: "La colaboración se formaliza si hay aceptación mutua",
-    description: "El acuerdo se genera cuando centro y profesional aceptan la misma versión. Queda pendiente de firma mientras se formaliza la colaboración.",
+    description: "El acuerdo se prepara cuando centro y profesional aceptan las mismas condiciones. Queda pendiente de firma mientras se formaliza la colaboración.",
     roles: [
       ["Centro y profesional", "Consultan lo pactado y organizan el inicio de la atención online, incluido el medio que utilizarán para atender."],
-      ["Redvia", "Registra el documento de formalización y activa el acuerdo cuando corresponde."],
+      ["Redvia", "Acompaña a ambas partes durante la formalización."],
     ],
     Example: AgreementExample,
   },
@@ -129,7 +129,7 @@ export function CenterPage({ title, summary, body }: PageCopy) {
       <ol className="value-path" role="list">
         <li><h3>Abre nuevos bloques de atención</h3><p>Elige la especialidad, la modalidad de telemedicina y los horarios que quieres incorporar a tu agenda.</p></li>
         <li><h3>Considera especialistas de otras regiones</h3><p>Para presentar un perfil se revisan la especialidad y la disponibilidad online, y se requiere la autorización del profesional.</p></li>
-        <li><h3>Coordina una propuesta con Redvia</h3><p>Revisa en un solo lugar qué bloque se propone, qué condiciones plantea el especialista y en qué estado está la negociación.</p></li>
+        <li><h3>Coordina una propuesta con Redvia</h3><p>Revisa con el equipo qué bloque se propone, qué condiciones plantea el especialista y en qué estado está la negociación.</p></li>
       </ol>
     </section>
     <section className="audience-review">
@@ -173,7 +173,7 @@ export function ProfessionalPage({ title, summary, body }: PageCopy) {
     <section className="shell marketing-section audience-workflow" id="privacidad-perfil">
       <div>
         <h2 className="marketing-heading">Distribuye tus bloques entre distintos centros</h2>
-        <p className="marketing-copy whitespace-pre-line">{body || "Indica en qué horarios puedes atender por telemedicina. Explora oportunidades en otras localidades, ajusta tu disponibilidad o pausa las coincidencias cuando tu agenda esté completa."}</p>
+        <p className="marketing-copy whitespace-pre-line">{body || "Indica en qué horarios puedes atender por telemedicina. El equipo de Redvia conversará contigo sobre los centros y horarios que podrían ajustarse a tu agenda."}</p>
         <TextLink href="/como-funciona#etapa-compatibilidad">Ver cómo se evalúan las coincidencias</TextLink>
         <div className="profile-consent">
           <h3>Tú autorizas cada presentación</h3>
@@ -188,7 +188,7 @@ export function ProfessionalPage({ title, summary, body }: PageCopy) {
         <ProposalExample />
         <div>
           <h2 className="marketing-heading">Elige las condiciones de cada colaboración</h2>
-          <p className="marketing-copy">Evalúa por separado el bloque online, las condiciones de pago y la vigencia de cada propuesta. Puedes aceptar, rechazar o enviar una contrapropuesta desde tu portal.</p>
+          <p className="marketing-copy">Evalúa por separado el bloque online, las condiciones de pago y la vigencia de cada propuesta. Comunica al equipo de Redvia si quieres avanzar o proponer cambios.</p>
           <TextLink href="/como-funciona#etapa-propuesta">Conocer el proceso de negociación</TextLink>
         </div>
       </div>

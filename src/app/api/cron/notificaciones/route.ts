@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto"
-import { siteUrl } from "@/lib/env"
+import { advancedPortal, siteUrl } from "@/lib/env"
 import { eventLabels } from "@/lib/notification-copy"
 import { serviceClient } from "@/lib/supabase/server"
 
@@ -32,10 +32,10 @@ export async function GET(request: Request) {
   const inbox = process.env.REDVIA_LEADS_TO?.trim()
   const [leads, invites, events] = await Promise.all([
     inbox ? supabase.rpc("claim_lead_emails", { p_lease: lease, p_limit: 6 }) : null,
-    supabase.rpc("claim_business_emails", { p_lease: lease, p_limit: 4 }),
+    advancedPortal ? supabase.rpc("claim_business_emails", { p_lease: lease, p_limit: 4 }) : null,
     supabase.rpc("claim_notification_emails", { p_lease: lease, p_limit: 8 }),
   ])
-  if (leads?.error || invites.error || events.error) return Response.json({ error: "Unable to claim mail" }, { status: 503 })
+  if (leads?.error || invites?.error || events.error) return Response.json({ error: "Unable to claim mail" }, { status: 503 })
 
   type Mail = { id: string; to: string; subject: string; text: string; finish: string }
   const messages: Mail[] = []
@@ -43,7 +43,7 @@ export async function GET(request: Request) {
     messages.push({ id: item.id, to: inbox!, subject: "Nuevo interés en telemedicina · Redvia Salud",
       text: "Revisa la solicitud en el CRM privado: " + url + "/portal/crm/" + item.record_id, finish: "finish_lead_email" })
   }
-  for (const item of invites.data ?? []) {
+  for (const item of invites?.data ?? []) {
     const team = item.purpose === "team"
     const destination = item.access_role === "center" ? "/registro?tipo=centro" : "/registro?tipo=profesional"
     messages.push({ id: item.id, to: item.email, subject: team ? "Invitación al equipo de Redvia Salud" : "Invitación a colaborar con Redvia Salud",

@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { ArrowLeft, ShieldCheck } from "lucide-react"
 import { Brand } from "@/components/brand"
-import { authIsConfigured } from "@/lib/env"
+import { advancedPortal, authIsConfigured } from "@/lib/env"
 
 export function AuthPanel({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return <section className="marketing-auth">
@@ -17,8 +17,8 @@ export function AuthPanel({ title, description, children }: { title: string; des
         <aside className="auth-aside">
           <div className="auth-brand"><Brand variant="symbol" /></div>
           <div>
-            <p className="auth-aside-title">Tu espacio de colaboración</p>
-            <p className="auth-aside-copy">Gestiona tu perfil, revisa oportunidades y sigue tus acuerdos en el portal de Redvia Salud.</p>
+            <p className="auth-aside-title">{advancedPortal ? "Tu espacio de colaboración" : "Gestión comercial"}</p>
+            <p className="auth-aside-copy">{advancedPortal ? "Gestiona tu perfil, revisa oportunidades y sigue tus acuerdos en el portal de Redvia Salud." : "Revisa las solicitudes, organiza los contactos y da seguimiento a cada negociación."}</p>
           </div>
           <p className="auth-private"><ShieldCheck size={18} aria-hidden="true" /> Acceso privado a tu cuenta</p>
         </aside>

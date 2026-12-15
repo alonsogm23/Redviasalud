@@ -15,8 +15,14 @@ const routes = new Map([
   ["/privacidad", "privacidad"], ["/terminos", "terminos"], ["/ingresar", "ingresar"], ["/registro", "registro"],
   ["/registro?tipo=centro", "registro-centro"], ["/registro?tipo=profesional", "registro-profesional"], ["/recuperar", "recuperar"],
 ])
+const advanced = process.env.REDVIA_ADVANCED_PORTAL === "true"
+if (!advanced) {
+  for (const route of routes.keys()) {
+    if (/^\/(oportunidades|ingresar|registro|recuperar)/.test(route)) routes.delete(route)
+  }
+}
 const paths = Object.fromEntries([...routes].map(([path, slug]) => [path, "sitio/" + slug]))
-paths["/portal/oportunidades"] = "sitio/ingresar"
+if (advanced) paths["/portal/oportunidades"] = "sitio/ingresar"
 
 const wordmark = "/marca/principal.webp"
 const images = new Set([wordmark])
@@ -57,9 +63,9 @@ async function snapshot(page, path) {
       const target = new URL(raw, location.origin)
       if (target.origin === location.origin) {
         const key = raw.startsWith("#") ? current : (paths[target.pathname + target.search] ?? paths[target.pathname])
-        const query = new URLSearchParams(target.pathname === "/oportunidades" ? target.search : "")
+        const query = new URLSearchParams(["/oportunidades", "/interes/centro"].includes(target.pathname) ? target.search : "")
         if (target.hash) query.set("seccion", target.hash.slice(1))
-        if (liveOrigin && /^\/(interes\/|ingresar$|registro$|recuperar$|portal(?:\/|$))/.test(target.pathname)) anchor.href = liveOrigin + target.pathname + target.search
+        if (liveOrigin && /^\/(contacto$|interes\/|ingresar$|registro$|recuperar$|portal(?:\/|$))/.test(target.pathname)) anchor.href = liveOrigin + target.pathname + target.search
         else if (key) anchor.href = `#${key}${query.size ? `?${query}` : ""}`
         else anchor.removeAttribute("href")
       } else if (target.protocol === "https:") {
@@ -162,6 +168,9 @@ function show(moveFocus) {
   closeMenu();
   document.title = key === start ? "Redvia Salud | Vista HTML" : view.dataset.title + " | Redvia Salud";
   const query = new URLSearchParams(args);
+  if (key === "sitio/interes-centro") {
+    host.querySelector('select[name="specialties"]').value = query.get("especialidad") || "";
+  }
   if (key === "sitio/oportunidades") {
     const form = host.querySelector("[data-preview-filter]");
     for (const control of form.elements) {
@@ -271,9 +280,9 @@ const html = `<!doctype html>
 <style>${css.join("\n")}${toolbar}</style>
 </head>
 <body>
-<div class="review-toolbar"><div class="shell">
+${live ? "" : `<div class="review-toolbar"><div class="shell">
 <div class="review-legend"><strong>Vista HTML</strong><small>Solo lectura</small></div>
-</div></div>
+</div></div>`}
 <div id="redvia-preview-app"></div>
 <noscript>Activa JavaScript para navegar por la vista HTML.</noscript>
 ${[...views].map(([key, { title, markup }]) => `<template data-view="${escape(key)}" data-title="${escape(title)}">\n${markup}\n</template>`).join("\n")}

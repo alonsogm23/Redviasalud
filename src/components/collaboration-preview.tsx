@@ -53,7 +53,7 @@ function ExamplePanel({ title, status, children, next }: {
 }) {
   return <figure className="interface-example">
     <figcaption className="interface-example-header">
-      <div><span className="interface-example-label">Ejemplo de la interfaz</span><strong>{title}</strong></div>
+      <div><span className="interface-example-label">Ejemplo ilustrativo</span><strong>{title}</strong></div>
       {status && <span className="interface-example-state">{status}</span>}
     </figcaption>
     <div className="interface-example-content">{children}</div>
@@ -92,7 +92,7 @@ export function CompatibilityExample() {
 }
 
 export function OpportunityExample() {
-  return <ExamplePanel title="Oportunidades compatibles" next="Desde el portal puedes manifestar interés en la búsqueda">
+  return <ExamplePanel title="Oportunidades compatibles" next="Informa a Redvia si te interesa una posible colaboración">
     <strong className="interface-example-subject">{example.title}</strong>
     <ExampleValues values={[
       ["Localidad del centro", example.commune], ["Modalidad", example.modality],
@@ -112,7 +112,7 @@ export function ProposalExample() {
 }
 
 export function AgreementExample() {
-  return <ExamplePanel title="Detalle del acuerdo" status={statusLabel.pending_signature} next="Redvia registra la formalización y activa el acuerdo">
+  return <ExamplePanel title="Detalle del acuerdo" status={statusLabel.pending_signature} next="Ambas partes coordinan la formalización">
     <ExampleValues values={[
       ["Condiciones acordadas", "Versión aceptada por ambas partes"],
       ["Documentos", "Instrumento para formalizar la colaboración"],

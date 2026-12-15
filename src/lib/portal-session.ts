@@ -1,4 +1,5 @@
 import "server-only"
+import { advancedPortal } from "@/lib/env"
 import { cache } from "react"
 import { redirect } from "next/navigation"
 import { serverSupabase } from "@/lib/supabase/server"
@@ -22,6 +23,7 @@ export const accountSession = cache(async () => {
   if (!profile || error) throw new Error("No se pudo consultar la cuenta")
   const role = profile.role as Role
   const staff = role === "admin" || role === "commercial"
+  if (!advancedPortal && !staff) redirect("/ingresar")
   return { client, user, profile: profile as Profile, role, staff, admin: role === "admin" }
 })
 

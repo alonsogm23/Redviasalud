@@ -13,7 +13,7 @@ export const pages = {
   },
   especialidades: {
     title: "Especialidades",
-    summary: "Consulta el catálogo para preparar tu perfil o solicitar un especialista. Elige una especialidad para revisar qué búsquedas están abiertas y cuáles permiten atender por telemedicina.",
+    summary: "Elige la especialidad que quieres incorporar a tu centro y cuéntanos qué horarios necesitas cubrir.",
   },
   nosotros: {
     title: "Acercamos especialidades a más localidades",

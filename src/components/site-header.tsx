@@ -6,14 +6,16 @@ import { usePathname } from "next/navigation"
 import { useRef, useState } from "react"
 import { Brand } from "@/components/brand"
 
-const navigation = [
+const sections = [
   ["Cómo funciona", "/como-funciona"],
   ["Centros médicos", "/centros-medicos"],
   ["Profesionales", "/profesionales"],
-  ["Oportunidades", "/oportunidades"],
 ] as const
 
-export function SiteHeader() {
+export function SiteHeader({ advanced }: { advanced: boolean }) {
+  const navigation = [...sections, advanced ? ["Oportunidades", "/oportunidades"] : ["Especialidades", "/especialidades"]]
+  const target = advanced ? "/ingresar" : "/contacto"
+  const label = advanced ? "Ingresar" : "Contacto"
   const pathname = usePathname()
   const [openPath, setOpenPath] = useState<string | null>(null)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -33,7 +35,7 @@ export function SiteHeader() {
         ))}
       </nav>
       <div className="marketing-header-actions">
-        <Link href="/ingresar" className="marketing-login">Ingresar</Link>
+        <Link href={target} className="marketing-login">{label}</Link>
       </div>
       <button
         ref={trigger}
@@ -48,7 +50,7 @@ export function SiteHeader() {
             className="marketing-mobile-link">{label}<ArrowUpRight size={17} aria-hidden="true" /></Link>
         ))}
         <div className="marketing-mobile-actions">
-          <Link onClick={() => setOpenPath(null)} href="/ingresar" className="marketing-button marketing-button--outline marketing-button--small">Ingresar</Link>
+          <Link onClick={() => setOpenPath(null)} href={target} className="marketing-button marketing-button--outline marketing-button--small">{label}</Link>
         </div>
       </div>
     </nav>

@@ -85,6 +85,6 @@ export default function Home() {
         </div>
       </div>
     </section>
-    <ClosingBand title="Explora las especialidades disponibles" summary="Consulta las áreas con las que puedes crear tu perfil o tu solicitud." href="/especialidades" action="Ver especialidades" />
+    <ClosingBand title="Explora las especialidades" summary="Consulta las áreas que puedes solicitar para tu centro." href="/especialidades" action="Ver especialidades" />
   </>
 }

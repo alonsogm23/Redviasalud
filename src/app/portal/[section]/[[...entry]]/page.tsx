@@ -1,3 +1,4 @@
+import { advancedPortal } from "@/lib/env"
 import { Connections, OnlineAgenda, StaffSettings, WeeklyAvailability } from "@/components/portal/operations"
 import { FinanceDetail, FinancePage } from "@/components/portal/finance"
 import { notFound } from "next/navigation"
@@ -16,6 +17,7 @@ export default async function PortalSection({
 }: { params: Promise<{ section: string; entry?: string[] }>; searchParams: Promise<Params> }) {
   const [{ section, entry }, filters, session] = await Promise.all([params, searchParams, portalSession()])
   const { role, staff, admin } = session
+  if (!advancedPortal && !["crm", "contactos", "notificaciones", "preferencias"].includes(section)) notFound()
   if (entry && entry.length > 1) notFound()
   const id = entry?.[0] ? readId(entry[0]) : null
 

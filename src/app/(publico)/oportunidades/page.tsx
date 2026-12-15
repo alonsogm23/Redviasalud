@@ -1,3 +1,5 @@
+import { advancedPortal } from "@/lib/env"
+import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { MapPin, Search } from "lucide-react"
 import Link from "next/link"
@@ -11,6 +13,7 @@ export const metadata: Metadata = { title: "Oportunidades de colaboración" }
 export const dynamic = "force-dynamic"
 
 export default async function Opportunities({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (!advancedPortal) notFound()
   const params = await searchParams
   const search = typeof params.buscar === "string" ? params.buscar.trim().slice(0, 100) : ""
   const spec = typeof params.especialidad === "string" && Object.hasOwn(specialtyLabel, params.especialidad) ? params.especialidad : ""

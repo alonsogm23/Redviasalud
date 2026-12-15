@@ -1,3 +1,4 @@
+import { advancedPortal } from "@/lib/env"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { LogOut } from "lucide-react"
@@ -30,7 +31,7 @@ export default async function PortalLayout({ children }: { children: React.React
     </header>
     <div className="mx-auto max-w-[100rem] md:grid md:grid-cols-[14rem_minmax(0,1fr)]">
       <aside className="min-w-0 border-b border-line bg-white px-3 py-2 md:min-h-[calc(100vh-73px)] md:border-r md:border-b-0 md:px-4 md:py-6">
-        <PortalNavigation role={role} unread={unread.count ?? 0} />
+        <PortalNavigation advanced={advancedPortal} role={role} unread={unread.count ?? 0} />
       </aside>
       <main id="contenido" className="min-w-0 px-4 py-6 sm:px-7 md:py-9 lg:px-11">{children}</main>
     </div>

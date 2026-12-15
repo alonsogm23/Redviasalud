@@ -24,12 +24,19 @@ select is((select count(distinct record_id) from public.lead_enquiries where ema
 set local role authenticated;
 set local "request.jwt.claims"='{"sub":"17000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
 select throws_ok('select * from public.crm_directory()','42501','FORBIDDEN','El CRM exige MFA incluso a administradores');
+select throws_ok('select * from public.commercial_directory()','42501','FORBIDDEN','El directorio exige segundo factor');
+select throws_ok('select public.commercial_metrics()','42501','FORBIDDEN','Los indicadores exigen segundo factor');
 set local "request.jwt.claims"='{"sub":"17000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
 do $$ begin
   perform set_config('redvia_test.contact',(select id::text from public.crm_directory(null,'pro-crm@example.test','prospect')),true);
   perform set_config('redvia_test.invite',public.invite_business_contact(p_record=>current_setting('redvia_test.contact')::uuid)::text,true);
   perform set_config('redvia_test.worker',public.invite_business_contact(p_email=>'team-crm@example.test',p_role=>'commercial')::text,true);
 end $$;
+select lives_ok($$select public.save_commercial_record(id,'negotiating',null,'Persona prueba','Correo','VS',specialties,'high',40000,10.25,updated_at)
+  from public.commercial_directory(null,'pro-crm@example.test')$$,'Registra condiciones individuales');
+select is((select fee_clp from public.commercial_directory('negotiating','pro-crm@example.test',null,'professional','VS','psiquiatria','high')),40000,'El directorio respeta los filtros combinados');
+select throws_ok($$select public.save_commercial_record(id,'new',null,'Persona prueba','Correo','VS',specialties,'normal',null,null,'2020-01-01')
+  from public.commercial_directory(null,'pro-crm@example.test')$$,'P0001','STALE_RECORD','Una edición anterior no puede borrar condiciones recientes');
 select lives_ok($$select public.add_crm_activity(current_setting('redvia_test.contact')::uuid,'meeting','Reunión solicitada para evaluar el bloque',current_date)$$,'El prospecto conserva reuniones y próximas acciones');
 select is((public.import_crm_prospects('[{"kind":"professional","name":"Contacto previo","email":"PRO-CRM@example.test","source":"Reunión","obtained_on":"2025-01-01"}]')->>'duplicates')::int,1,'La importación conserva fichas preexistentes');
 select throws_ok($$select public.manage_staff_access('17000000-0000-4000-8000-000000000001','remove')$$,'42501','FORBIDDEN','Un administrador no revoca su propia cuenta');

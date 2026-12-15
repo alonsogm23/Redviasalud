@@ -1,9 +1,10 @@
 import { MapPin } from "lucide-react"
 import Link from "next/link"
+import { advancedPortal } from "@/lib/env"
 import { Brand } from "@/components/brand"
 
 const groups = [
-  { title: "Plataforma", links: [["Cómo funciona", "/como-funciona"], ["Centros médicos", "/centros-medicos"], ["Profesionales", "/profesionales"], ["Especialidades", "/especialidades"], ["Oportunidades", "/oportunidades"]] },
+  { title: "Plataforma", links: [["Cómo funciona", "/como-funciona"], ["Centros médicos", "/centros-medicos"], ["Profesionales", "/profesionales"], ["Especialidades", "/especialidades"], ...(advancedPortal ? [["Oportunidades", "/oportunidades"]] : [])] },
   { title: "Redvia Salud", links: [["Nosotros", "/nosotros"], ["Preguntas frecuentes", "/preguntas-frecuentes"], ["Contacto", "/contacto"]] },
   { title: "Información legal", links: [["Privacidad", "/privacidad"], ["Términos de uso", "/terminos"]] },
 ]

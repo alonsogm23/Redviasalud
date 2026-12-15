@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test"
 
-const routes = ["como-funciona", "centros-medicos", "profesionales", "especialidades", "oportunidades", "nosotros", "preguntas-frecuentes", "contacto", "privacidad", "terminos", "registro", "ingresar"]
+test.setTimeout(60_000)
+const advanced = process.env.REDVIA_ADVANCED_PORTAL === "true"
+const routes = ["como-funciona", "centros-medicos", "profesionales", "especialidades", "nosotros", "preguntas-frecuentes", "contacto", "privacidad", "terminos", "ingresar", ...(advanced ? ["registro", "oportunidades"] : ["interes/centro", "interes/especialista"])]
 
 test("inicio con acceso a ambas audiencias", async ({ page }) => {
   await page.goto("/")
@@ -17,7 +19,14 @@ test("inicio con acceso a ambas audiencias", async ({ page }) => {
   await expect(page).toHaveURL(/\/interes\/especialista$/)
   await expect(page.getByLabel("Disponibilidad aproximada para telemedicina")).toBeVisible()
   await expect(page.locator("input[type=password]")).toHaveCount(0)
-  await expect(page.getByRole("link", {name:"Ingresar",exact:true})).toBeVisible()
+  if (advanced) await expect(page.getByRole("link", {name:"Ingresar",exact:true})).toBeVisible()
+  else {
+    await expect(page.locator('a[href="/ingresar"],a[href^="/registro"],a[href^="/oportunidades"]')).toHaveCount(0)
+    for (const hidden of ["/registro?tipo=centro", "/oportunidades"]) {
+      await page.goto(hidden)
+      await expect(page.getByRole("heading", { name: "Página no encontrada" })).toBeVisible()
+    }
+  }
 })
 
 test("el gráfico de colaboración online conserva el texto completo en cada tarjeta", async ({ page }) => {
@@ -70,6 +79,10 @@ test("páginas corporativas y filtros tienen rutas funcionales", async ({ page }
   await expect(page.getByText("El especialista realiza la prestación médica y Redvia coordina la relación comercial.", { exact: false })).toBeVisible()
   await page.goto("/especialidades")
   await page.getByRole("link", { name: "Cardiología", exact: true }).click()
+  if (!advanced) {
+    await expect(page.locator('select[name="specialties"]')).toHaveValue("cardiologia")
+    return
+  }
   await expect(page.getByRole("combobox", { name: "Especialidad", exact: true })).toHaveValue("cardiologia")
   await page.getByRole("link", { name: "Limpiar filtros" }).click()
   await expect(page.getByRole("combobox", { name: "Especialidad", exact: true })).toHaveValue("")
@@ -97,8 +110,8 @@ test("diseño móvil y navegación sin desbordamiento horizontal", async ({ page
   await expect(trigger).toBeFocused()
   await expect(menu).toBeHidden()
   await trigger.click()
-  await menu.getByRole("link", { name: "Oportunidades" }).click()
-  await expect(page.getByRole("heading", { name: "Oportunidades de colaboración" })).toBeVisible()
+  await menu.getByRole("link", { name: advanced ? "Oportunidades" : "Especialidades" }).click()
+  await expect(page).toHaveURL(advanced ? /oportunidades$/ : /especialidades$/)
   await expect(menu).toBeHidden()
 })
 

@@ -1,3 +1,5 @@
+export const advancedPortal = process.env.REDVIA_ADVANCED_PORTAL === "true"
+
 export function publicSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY

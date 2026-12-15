@@ -25,6 +25,10 @@ export const regions = [
   ["AR", "La Araucanía"], ["LR", "Los Ríos"], ["LL", "Los Lagos"], ["AI", "Aysén"], ["MA", "Magallanes"],
 ] as const
 
+export const priorities = [["high", "Alta"], ["normal", "Normal"], ["low", "Baja"]] as const
+export const priorityLabel = Object.fromEntries(priorities)
+export const contactKinds = [["center", "Centro médico"], ["professional", "Especialista"]] as const
+
 export const modalities = [["presencial", "Presencial"], ["telemedicina", "Telemedicina"]] as const
 export const collaboration = [
   ["jornadas", "Jornadas o bloques"],

@@ -30,4 +30,5 @@ jobs:
       - run: npm run db:env
       - run: npm run test:db
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:local
+      - run: npm run test:local -- tests/public.spec.ts tests/intake.spec.ts
+      - run: REDVIA_ADVANCED_PORTAL=true npm run test:local -- tests/commercial.spec.ts tests/public.spec.ts

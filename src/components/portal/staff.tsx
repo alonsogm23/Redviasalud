@@ -4,8 +4,9 @@ import { notFound } from "next/navigation"
 import { ArrowRight, ExternalLink, Search } from "lucide-react"
 import { ActionForm } from "@/components/action-form"
 import { Button } from "@/components/ui/button"
-import { Field, Input, Select, TextArea } from "@/components/ui/fields"
-import { date, dateOnly, dateTime, modalityLabel, regionLabel, regions, registryUrl, specialtyLabel, statusLabel } from "@/lib/catalog"
+import { advancedPortal } from "@/lib/env"
+import { CheckGroup, Field, Input, Select, TextArea } from "@/components/ui/fields"
+import { contactKinds, priorities, priorityLabel, date, dateOnly, dateTime, modalityLabel, regionLabel, regions, registryUrl, specialtyLabel, statusLabel } from "@/lib/catalog"
 import { contactTopics, pages, type PageSlug } from "@/lib/content"
 import { portalAction } from "@/lib/portal-actions"
 import { eventLabels } from "@/lib/notification-copy"
@@ -173,34 +174,49 @@ export async function StaffProfessionalDetail({ session, id }: { session: Portal
 type DirectoryRecord = {
   id: string; name: string; kind: string; relationship: string; email: string; source: string; obtained_on: string | null;
   stage: string; assigned_to: string | null; center_id: string | null; professional_id: string | null;
+  region: string | null; specialties: string[]; priority: string; fee_clp: number | null; commission_pct: number | null; updated_at: string;
   contact_name: string; contact_channel: string; next_action: string | null; due_date: string | null;
 }
 
 export async function CrmPage({ session, params }: { session: PortalSession; params: Params }) {
   const stage = matchesParam(params.estado, stages)
+  const kind = matchesParam(params.tipo, contactKinds.map(([code]) => code))
+  const region = matchesParam(params.region, Object.keys(regionLabel))
+  const specialty = matchesParam(params.especialidad, Object.keys(specialtyLabel))
+  const priority = matchesParam(params.prioridad, Object.keys(priorityLabel))
   const relationship = matchesParam(params.vinculo, Object.keys(relationships))
   const search = searchText(params.buscar)
   const page = pageIndex(params.pagina)
   const size = 20
   const [result, owners] = await Promise.all([
-    session.client.rpc("crm_directory", { p_stage: stage || null, p_relationship: relationship || null, p_search: search }, { count: "exact" }).range(page * size, (page + 1) * size - 1),
+    session.client.rpc("commercial_directory", {
+      p_stage: stage || null, p_relationship: relationship || null, p_search: search,
+      p_kind: kind || null, p_region: region || null, p_specialty: specialty || null, p_priority: priority || null,
+    }, { count: "exact" }).range(page * size, (page + 1) * size - 1),
     session.client.rpc("list_staff"),
   ])
   const records = (checked(result) ?? []) as DirectoryRecord[]
   const team = new Map(((checked(owners) ?? []) as { id: string; display_name: string }[]).map(row => [row.id, row.display_name]))
-  const filters = { buscar: search, estado: stage, vinculo: relationship }
+  const filters = { buscar: search, estado: stage, vinculo: relationship, tipo: kind, region, especialidad: specialty, prioridad: priority }
   return <>
     <PageHeader title="CRM comercial" description="Desde el primer interés en telemedicina hasta el acuerdo. Consulta cada contacto, su responsable y el próximo paso."
       actions={session.admin && <Button asChild variant="outline"><a href={listPath("/portal/exportaciones/crm", filters)}>Exportar selección</a></Button>} />
     <ProspectTools />
     <form className="mb-5 flex flex-wrap items-end gap-3" action="/portal/crm">
       <Field label="Nombre o correo"><Input name="buscar" defaultValue={search} maxLength={100} /></Field>
+      <Field label="Directorio"><Select name="tipo" choices={contactKinds} defaultValue={kind} placeholder="Todos" /></Field>
+      <Field label="Región"><Select name="region" choices={regions} defaultValue={region} placeholder="Todas" /></Field>
+      <Field label="Especialidad"><Select name="especialidad" choices={specialtyChoices} defaultValue={specialty} placeholder="Todas" /></Field>
+      <Field label="Prioridad"><Select name="prioridad" choices={priorities} defaultValue={priority} placeholder="Todas" /></Field>
       <Field label="Relación"><Select name="vinculo" choices={Object.entries(relationships)} defaultValue={relationship} placeholder="Todas" /></Field>
       <Field label="Etapa"><Select name="estado" choices={stages.map(value => [value, statusLabel[value]])} defaultValue={stage} placeholder="Todas" /></Field>
       <Button type="submit" variant="outline">Filtrar</Button>
+      <Link href="/portal/crm" className="py-2 text-sm font-bold text-accent underline">Limpiar filtros</Link>
     </form>
     {records.length ? <div className="surface divide-y divide-line">{records.map(item =>
-      <RecordLink key={item.id} href={"/portal/crm/" + item.id} title={item.name} meta={[item.kind === "center" ? "Centro médico" : "Especialista", relationships[item.relationship], team.get(item.assigned_to ?? "") ?? "Sin responsable",
+      <RecordLink key={item.id} href={"/portal/crm/" + item.id} title={item.name} meta={[item.kind === "center" ? "Centro médico" : "Especialista", relationships[item.relationship],
+        item.region && regionLabel[item.region], item.specialties.map(code => specialtyLabel[code]).join(", "),
+        "Prioridad " + priorityLabel[item.priority].toLowerCase(), team.get(item.assigned_to ?? "") ?? "Sin responsable",
         item.next_action && item.due_date ? dateOnly(item.due_date) + " · " + item.next_action : ""].filter(Boolean).join(" · ")} status={<Status value={item.stage} />} />)}</div> :
       <Empty title="No hay contactos con estos filtros">Puedes crear una ficha o consultar los contactos recibidos desde la web.</Empty>}
     <Pagination path={listPath("/portal/crm", filters)} count={result.count ?? 0} index={page} size={size} />
@@ -209,7 +225,7 @@ export async function CrmPage({ session, params }: { session: PortalSession; par
 
 export async function CrmDetail({ session, id }: { session: PortalSession; id: string }) {
   const { client } = session
-  const record = checked(await client.rpc("crm_directory").eq("id", id).maybeSingle()) as DirectoryRecord | null
+  const record = checked(await client.rpc("commercial_directory").eq("id", id).maybeSingle()) as DirectoryRecord | null
   if (!record) notFound()
   const [items, team] = await Promise.all([
     client.from("crm_activities").select("*").eq("record_id", id).order("created_at", { ascending: false }).limit(100),
@@ -221,7 +237,7 @@ export async function CrmDetail({ session, id }: { session: PortalSession; id: s
   const parent = record.center_id ? `/portal/centros/${record.center_id}` : `/portal/profesionales/${record.professional_id}`
   return <>
     <PageHeader title={record.name} description={(record.kind === "center" ? "Centro médico" : "Especialista") + " · " + relationships[record.relationship]} back={["/portal/crm", "Volver al CRM"]}
-      actions={record.relationship !== "prospect" && <Button asChild variant="outline"><Link href={parent}>Ver directorio <ArrowRight aria-hidden="true" /></Link></Button>} />
+      actions={advancedPortal && record.relationship !== "prospect" && <Button asChild variant="outline"><Link href={parent}>Ver directorio <ArrowRight aria-hidden="true" /></Link></Button>} />
     <div className="grid items-start gap-5 lg:grid-cols-2">
       <Panel title="Origen del contacto" className="lg:col-span-2"><DetailGrid values={[["Correo", record.email], ["Fuente", record.source], ["Fecha de obtención", record.obtained_on ? dateOnly(record.obtained_on) : "Registro en el portal"], ["Próxima acción", record.next_action ?? "Sin programar"]]} /></Panel>
       <Enquiries session={session} id={id} prospect={record.relationship === "prospect"} />
@@ -229,6 +245,17 @@ export async function CrmDetail({ session, id }: { session: PortalSession; id: s
         <ActionForm action={portalAction.bind(null, "crm_update")} submit="Guardar ficha comercial">
           <input type="hidden" name="id" value={id} />
           <Field label="Etapa"><Select name="stage" choices={stages.map((value) => [value, statusLabel[value]])} defaultValue={record.stage} required /></Field>
+          <input type="hidden" name="version" value={record.updated_at} />
+          <Field label="Prioridad"><Select name="priority" choices={priorities} defaultValue={record.priority} required /></Field>
+          <Field label="Región"><Select name="region" choices={regions} defaultValue={record.region ?? ""} placeholder="Por definir" /></Field>
+          <details>
+            <summary className="cursor-pointer text-sm font-bold text-accent">Especialidades · {record.specialties.map(code => specialtyLabel[code]).join(", ") || "Por definir"}</summary>
+            <CheckGroup name="specialties" legend="Especialidades de la ficha" choices={specialtyChoices} selected={record.specialties} />
+          </details>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Arancel por consulta (CLP)"><Input type="number" name="fee" min="0" max="1000000000" step="1" defaultValue={record.fee_clp ?? ""} /></Field>
+            <Field label="Comisión Redvia (%)"><Input type="number" name="commission" min="0" max="100" step="0.01" defaultValue={record.commission_pct ?? ""} /></Field>
+          </div>
           <Field label="Responsable en Redvia"><Select name="owner" choices={assignable.map((row) => [row.id, row.display_name])} defaultValue={record.assigned_to ?? ""} placeholder="Sin responsable" /></Field>
           <Field label="Persona de contacto"><Input name="name" defaultValue={record.contact_name} maxLength={140} /></Field>
           <Field label="Canal o datos de contacto"><Input name="contact" defaultValue={record.contact_channel} maxLength={240} /></Field>
@@ -238,6 +265,7 @@ export async function CrmDetail({ session, id }: { session: PortalSession; id: s
         <ActionForm action={portalAction.bind(null, "crm_activity")} submit="Guardar actividad">
           <input type="hidden" name="id" value={id} />
           <Field label="Tipo de actividad"><Select name="kind" choices={activities} required /></Field>
+          <p className="text-sm text-muted">Registra solo gestiones comerciales. Omite información de pacientes y datos clínicos.</p>
           <Field label="Detalle"><TextArea name="body" minLength={3} maxLength={2000} required /></Field>
           <Field label="Fecha de seguimiento" hint="Obligatoria para recordatorios."><Input name="due" type="date" /></Field>
         </ActionForm>

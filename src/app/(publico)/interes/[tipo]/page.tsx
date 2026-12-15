@@ -1,3 +1,4 @@
+import { specialtyLabel } from "@/lib/catalog"
 import { leadIsConfigured } from "@/lib/env"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -16,7 +17,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return { title: titles[audience((await params).tipo)] }
 }
 
-export default async function Interest({ params }: { params: Params }) {
+export default async function Interest({ params, searchParams }: { params: Params; searchParams: Promise<{ especialidad?: string }> }) {
+  const { especialidad } = await searchParams
   const tipo = audience((await params).tipo)
   const center = tipo === "centro"
   return <section className="marketing-contact"><div className="shell contact-layout">
@@ -28,7 +30,7 @@ export default async function Interest({ params }: { params: Params }) {
         "Cuéntanos desde dónde atiendes y qué horarios puedes ofrecer. El equipo de Redvia te contactará para conversar sobre posibles colaboraciones."}</p>
       <p className="lead-note">Puedes empezar sin crear una cuenta.</p>
     </div>
-    <div className="contact-form"><LeadForm key={tipo} center={center} enabled={leadIsConfigured()} /></div>
+    <div className="contact-form"><LeadForm key={tipo} center={center} enabled={leadIsConfigured()} initialSpecialty={center && especialidad && Object.hasOwn(specialtyLabel, especialidad) ? especialidad : ""} /></div>
   </div></section>
 }
 

@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { z } from "zod"
-import { collaboration, modalities, regions, shifts, specialties } from "@/lib/catalog"
+import { advancedPortal } from "@/lib/env"
+import { priorities, collaboration, modalities, regions, shifts, specialties } from "@/lib/catalog"
 import { bounded, emailAddress, idSchema, input, invalid, saved, type FormState } from "@/lib/forms"
 import { pages } from "@/lib/content"
 import { serverSupabase } from "@/lib/supabase/server"
@@ -130,8 +131,16 @@ const commands = {
   approve_month: action(z.object({ id: idSchema, version: integer(2147483647) }), v => ({ name: "approve_month", params: { p_id: v.id, p_version: v.version } })),
   payment: action(z.object({ id: idSchema, party: z.enum(["center","professional","redvia"]), amount: integer(1e15).min(1), date: calendarDate, reference: bounded(2,100) }),
     v => ({ name: "record_payment", params: { p_id: v.id, p_beneficiary: v.party, p_amount: v.amount, p_paid_on: v.date, p_reference: v.reference } })),
-  crm_update: action(z.object({ id: idSchema, stage: z.enum(["new", "contacted", "qualified", "negotiating", "active", "inactive"]), owner: optionalId, name: text(140), contact: text(240) }),
-    (v) => ({ name: "update_crm", params: { p_id: v.id, p_stage: v.stage, p_owner: v.owner, p_name: v.name, p_contact: v.contact } })),
+  crm_update: action(z.object({
+    id: idSchema, version: z.iso.datetime({ offset: true }),
+    stage: z.enum(["new", "contacted", "qualified", "negotiating", "active", "inactive"]),
+    owner: optionalId, name: text(140), contact: text(240), priority: z.enum(priorities.map(([code]) => code)),
+    region: z.preprocess(emptyAsNull, region.nullable()), specialties: z.array(specialty).max(specialties.length),
+    fee: z.preprocess(emptyAsNull, integer(1000000000).nullable()), commission: percentage,
+  }), v => ({ name: "save_commercial_record", params: {
+    p_id: v.id, p_version: v.version, p_stage: v.stage, p_owner: v.owner, p_name: v.name, p_contact: v.contact,
+    p_priority: v.priority, p_region: v.region, p_specialties: v.specialties, p_fee: v.fee, p_commission: v.commission,
+  } })),
   crm_activity: action(z.object({
     id: idSchema, kind: z.enum(["note", "call", "email", "meeting", "reminder"]), body: bounded(3, 2000),
     due: z.preprocess(emptyAsNull, calendarDate.nullable()),
@@ -145,6 +154,8 @@ const commands = {
 }
 
 const errors: Record<string, string> = {
+  STALE_RECORD: "La ficha cambió. Recarga la página para revisar los datos antes de guardar.",
+  INVALID_TERMS: "Utiliza hasta dos decimales para el porcentaje.",
   LOCKED_PERIOD: "La liquidación ya existe, cambió de versión o ya fue aprobada. Ábrela desde Finanzas.",
   BILLING_REQUIRED: "Primero registra las condiciones económicas vigentes para este mes.",
   INVALID_PERIOD: "Selecciona un mes de vigencia del acuerdo, hasta el mes actual.",
@@ -163,6 +174,9 @@ const errors: Record<string, string> = {
 }
 
 export async function portalAction(intent: string, _: FormState, data: FormData): Promise<FormState> {
+  if (!advancedPortal && !["crm_update", "crm_activity", "crm_complete", "contact_update", "lead_retry", "notifications_read", "preferences"].includes(intent)) {
+    return invalid("Esta acción está desactivada.")
+  }
   if (!Object.hasOwn(commands, intent)) return invalid("Acción inválida.")
   const choices = ["specialties", "modalities", "availability", "preferences", "schedule"]
   const command = commands[intent as keyof typeof commands]({
@@ -189,6 +203,7 @@ export async function portalAction(intent: string, _: FormState, data: FormData)
 }
 
 export async function uploadAgreementDocument(_: FormState, data: FormData): Promise<FormState> {
+  if (!advancedPortal) return invalid("Los acuerdos están deshabilitados.")
   const agreement = idSchema.safeParse(data.get("id"))
   const file = data.get("document")
   if (!agreement.success || !(file instanceof File) || file.type !== "application/pdf" || file.size < 8 || file.size > 3670016) {

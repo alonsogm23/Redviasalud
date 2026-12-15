@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { advancedPortal } from "@/lib/env"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import "./public.css"
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return <div className="public-site">
-    <SiteHeader />
+    <SiteHeader advanced={advancedPortal} />
     <main id="contenido">{children}</main>
     <SiteFooter />
   </div>

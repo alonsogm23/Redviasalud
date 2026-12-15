@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation"
 import type { Role } from "@/lib/portal-session"
 import { cn } from "@/lib/utils"
 
-export function PortalNavigation({ role, unread }: { role: Role; unread: number }) {
+export function PortalNavigation({ role, unread, advanced }: { role: Role; unread: number; advanced: boolean }) {
   const path = usePathname()
   const common = [
     { href: "/portal/propuestas", text: "Propuestas", icon: Handshake },
@@ -19,7 +19,12 @@ export function PortalNavigation({ role, unread }: { role: Role; unread: number 
     { href: "/portal/notificaciones", text: "Notificaciones", icon: Bell, count: unread },
     { href: "/portal/preferencias", text: "Mi cuenta", icon: Settings },
   ]
-  const sections = role === "professional" ? [
+  const sections = !advanced ? [
+    { href: "/portal/crm", text: "Directorio comercial", icon: BriefcaseBusiness },
+    { href: "/portal/contactos", text: "Mensajes de contacto", icon: Mail },
+    { href: "/portal/notificaciones", text: "Notificaciones", icon: Bell, count: unread },
+    { href: "/portal/preferencias", text: "Mi cuenta", icon: Settings },
+  ] : role === "professional" ? [
     { href: "/portal/perfil", text: "Perfil profesional", icon: UserRound },
     { href: "/portal/disponibilidad", text: "Disponibilidad", icon: CalendarDays },
     { href: "/portal/oportunidades", text: "Oportunidades", icon: BriefcaseBusiness },

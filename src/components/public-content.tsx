@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, ArrowUpRight, ChevronDown, MapPin } from "lucide-react"
+import { advancedPortal } from "@/lib/env"
 import { ActionForm } from "@/components/action-form"
 import { CenterPage, ProcessPage, ProfessionalPage } from "@/components/commercial-pages"
 import { PublicTitle, TextLink } from "@/components/marketing"
@@ -29,7 +30,7 @@ function SpecialtiesPage({ title, summary, body }: PageCopy) {
         {specialtyAreas.map((area, index) => <section key={area} id={`area-${index + 1}`}>
           <h2>{area}</h2>
           <ul>{specialties.filter(([, , category]) => category === area).map(([code, name]) =>
-            <li key={code}><Link href={`/oportunidades?especialidad=${code}`}>{name}<ArrowUpRight size={17} aria-hidden="true" /></Link></li>,
+            <li key={code}><Link href={`${advancedPortal ? "/oportunidades" : "/interes/centro"}?especialidad=${code}`}>{name}<ArrowUpRight size={17} aria-hidden="true" /></Link></li>,
           )}</ul>
         </section>)}
       </div>
@@ -65,11 +66,11 @@ function AboutPage({ title, summary, body }: PageCopy) {
 
 const faqs = [
   ["¿Qué hace Redvia Salud?", "Redvia conecta a los centros médicos con especialistas que pueden atender online. Revisa la compatibilidad, coordina las presentaciones y acompaña la negociación comercial."],
-  ["¿Necesito una cuenta para manifestar interés?", "Puedes enviar el formulario de centro médico o de especialista sin contraseña. El equipo de Redvia te contacta para conocer tu necesidad. Más adelante puedes aceptar una invitación al portal para gestionar una colaboración."],
+  ["¿Necesito una cuenta para manifestar interés?", "Puedes enviar el formulario de centro médico o de especialista sin contraseña. El equipo de Redvia te contacta para conocer tu necesidad."],
   ["¿Puede el especialista atender desde otra región?", "Sí. Comenzamos con centros en la Región de Valparaíso. Para una colaboración por telemedicina, el especialista puede estar en otra región de Chile si cumple los requisitos y tiene disponibilidad."],
   ["¿Quién presta la atención online y organiza la videollamada?", "El centro médico y el especialista acuerdan cómo organizar la atención y qué medio utilizarán. El especialista realiza la prestación médica y Redvia coordina la relación comercial."],
   ["¿Cómo verifican a los profesionales?", "Antes de presentar un perfil se debe consultar el Registro Nacional de Prestadores Individuales de Salud para comprobar la habilitación y las especialidades inscritas. La revisión se registra por especialidad."],
-  ["¿Quién puede ver mi perfil profesional?", "Tú y el equipo autorizado de Redvia pueden consultar tu perfil. Un centro accede a los datos profesionales necesarios para evaluar una colaboración cuando tú autorizas esa presentación y Redvia la aprueba."],
+  ["¿Quién puede ver mi perfil profesional?", "El equipo de Redvia usa tus datos para evaluar una posible colaboración. Antes de compartir tu perfil con un centro, te pediremos autorización para esa presentación."],
   ["¿Cómo se definen las condiciones del acuerdo?", "Centro y profesional revisan la misma versión de la propuesta. Cada colaboración puede tener su modalidad, vigencia, arancel, comisión y condiciones de pago."],
   ["¿Puedo reservar o pagar una consulta por Redvia?", "La plataforma apoya la coordinación comercial entre centros y especialistas. Para reservar una consulta o pagar una prestación, debes comunicarte con el centro o profesional que la presta."],
 ]
@@ -135,13 +136,13 @@ function LegalPage({ slug, title, summary, body }: Page) {
         <article className="marketing-article">
         <h2>Qué información se utiliza</h2>
         <p>Cuando manifiestas interés, guardamos los datos de contacto, ubicación, especialidades y disponibilidad que indicas junto con tu autorización. El equipo de Redvia los usa para responder y dar seguimiento comercial. Puedes solicitar el retiro de tu autorización mediante el formulario de contacto.</p>
-        <p>En los portales tratamos datos de identificación y contacto, perfiles institucionales y profesionales, disponibilidad, antecedentes de verificación, comunicaciones y registros de acuerdos. Los registros técnicos y de auditoría ayudan a proteger la plataforma y dar seguimiento a cambios.</p>
+        <p>El equipo comercial registra tus datos de contacto, ubicación, especialidades, disponibilidad, comunicaciones y condiciones de negociación. Los registros técnicos y de auditoría ayudan a proteger la plataforma y dar seguimiento a cambios.</p>
         <h2>Para qué se utiliza</h2>
-        <p>Utilizamos estos datos para administrar cuentas, verificar inscripciones profesionales, coordinar colaboraciones, responder consultas y mantener la seguridad. Los correos de actividad comercial se pueden activar o desactivar en el portal. Los mensajes de acceso, confirmación y recuperación forman parte del servicio de autenticación.</p>
+        <p>Utilizamos estos datos para administrar cuentas, verificar inscripciones profesionales, coordinar colaboraciones, responder consultas y mantener la seguridad. Puedes solicitar que dejemos de contactarte mediante el formulario de contacto.</p>
         <h2>Acceso y comunicación de datos</h2>
         <p>El acceso se restringe según la función de cada usuario. Ante una posible colaboración, el centro recibe los datos profesionales necesarios después del consentimiento del profesional y la aprobación de Redvia. Los proveedores de infraestructura, autenticación, verificación de formularios y entrega de correo procesan información para prestar esos servicios.</p>
         <h2>Conservación y derechos</h2>
-        <p>Conservamos los datos durante el tiempo necesario para gestionar la cuenta, los acuerdos, la seguridad y las obligaciones aplicables. Puedes solicitar acceso, rectificación o eliminación de datos, o consultar por cualquier otro derecho aplicable, mediante el <Link href="/contacto">formulario de contacto</Link>. Puedes retirar el consentimiento para compartir un perfil desde el portal.</p>
+        <p>Conservamos los datos durante el tiempo necesario para gestionar la cuenta, los acuerdos, la seguridad y las obligaciones aplicables. Puedes solicitar acceso, rectificación o eliminación de datos, o consultar por cualquier otro derecho aplicable, mediante el <Link href="/contacto">formulario de contacto</Link>. Puedes retirar el consentimiento para compartir un perfil contactando al equipo.</p>
         <h2>Datos de pacientes</h2>
         <p>Utiliza la plataforma solo para información necesaria para la coordinación comercial. Evita adjuntar o ingresar fichas, datos clínicos o información de pacientes.</p>
       </article>
@@ -149,10 +150,10 @@ function LegalPage({ slug, title, summary, body }: Page) {
         <article className="marketing-article">
         <h2>Alcance del servicio</h2>
         <p>Redvia Salud coordina y facilita relaciones comerciales entre centros médicos y profesionales. Cada centro y profesional es responsable de las prestaciones y del cumplimiento de las obligaciones aplicables a su ejercicio.</p>
-        <h2>Cuentas y autorización</h2>
-        <p>Utiliza datos actuales y veraces. Las personas que administren una cuenta institucional deben contar con autorización del centro. Protege tus credenciales y comunica cualquier sospecha de uso indebido.</p>
+        <h2>Datos y autorización</h2>
+        <p>Utiliza datos actuales y veraces. Si representas a un centro, debes contar con su autorización. Envía únicamente datos de contacto comercial.</p>
         <h2>Propuestas y acuerdos</h2>
-        <p>Las propuestas expresan condiciones que las partes pueden revisar y negociar. La colaboración se formaliza mediante los instrumentos que correspondan a cada acuerdo. La plataforma permite registrar las versiones aceptadas y los documentos asociados.</p>
+        <p>Las propuestas expresan condiciones que las partes pueden revisar y negociar. La colaboración se formaliza mediante los instrumentos que correspondan a cada acuerdo. El envío de una solicitud de contacto no implica la celebración de un acuerdo.</p>
         <h2>Uso adecuado</h2>
         <p>Resguarda la confidencialidad de los perfiles y acuerdos. Usa la información compartida únicamente para evaluar o gestionar la colaboración correspondiente. Para consultas, utiliza nuestro <Link href="/contacto">formulario de contacto</Link>.</p>
       </article>

@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
   const origin = siteUrl()
   if (!productionDeployment() || !origin) return { rules: { userAgent: "*", disallow: "/" } }
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/portal", "/auth", "/api", "/seguridad", "/restablecer"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/ingresar", "/registro", "/recuperar", "/portal", "/auth", "/api", "/seguridad", "/restablecer"] },
     sitemap: `${origin}/sitemap.xml`,
   }
 }

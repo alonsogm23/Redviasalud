@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto"
+import { otp } from "./support/otp"
 import { expect, test, type Page } from "@playwright/test"
 import { createClient } from "@supabase/supabase-js"
 
@@ -6,7 +6,7 @@ const localTest = process.env.REDVIA_TEST_SUPABASE === "1"
 const password = "PruebasRedvia-Local241!"
 
 test.describe("Flujo comercial con Supabase local", () => {
-  test.skip(!localTest, "Para la integración, inicia Supabase local y ejecuta npm run test:local.")
+  test.skip(!localTest || process.env.REDVIA_ADVANCED_PORTAL !== "true", "Para la integración, inicia Supabase local y ejecuta npm run test:local.")
 
   function localService() {
     const url = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://invalid.local")
@@ -59,17 +59,6 @@ test.describe("Flujo comercial con Supabase local", () => {
     }
     const offset = content.length
     return Buffer.from(`${content}xref\n0 ${xref.length}\n${xref.join("")}trailer\n<< /Size ${xref.length} /Root 1 0 R >>\nstartxref\n${offset}\n%%EOF\n`)
-  }
-
-  function otp(secret: string) {
-    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
-    const bits = [...secret.toUpperCase()].map((char) => alphabet.indexOf(char).toString(2).padStart(5, "0")).join("")
-    const digestKey = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => Number.parseInt(byte, 2)))
-    const counter = Buffer.alloc(8)
-    counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)))
-    const digest = createHmac("sha1", digestKey).update(counter).digest()
-    const offset = digest[digest.length - 1] & 15
-    return ((digest.readUInt32BE(offset) & 0x7fff_ffff) % 1_000_000).toString().padStart(6, "0")
   }
 
   test("registro, confirmación real por correo y sesión", async ({ page }) => {
@@ -351,7 +340,7 @@ test.describe("Flujo comercial con Supabase local", () => {
     await expect(admin.getByText("Solicitud finalizada de forma satisfactoria en la prueba local.", { exact: true })).toBeVisible()
     await admin.goto("/portal/crm")
     await admin.getByText("Importar contactos",{exact:true}).click()
-    const raw = "tipo;nombre;correo;fuente;fecha\ncentro;Centro importado;csv-"+tag+"@example.test;Reunión;2025-01-03\ncentro;Centro duplicado;"+centerAccount.email+";Reunión;2025-01-03"
+    const raw = "tipo;nombre;correo;fuente;fecha;region;especialidad;prioridad\ncentro;Centro importado;csv-"+tag+"@example.test;Reunión;2025-01-03;VS;Cardiología;alta\ncentro;Centro duplicado;"+centerAccount.email+";Reunión;2025-01-03;;;"
     await admin.getByLabel("Archivo CSV o Excel").setInputFiles({name:"contactos.csv",mimeType:"text/csv",buffer:Buffer.from(raw)})
     await admin.getByRole("button",{name:"Importar al CRM"}).click()
     await expect(admin.getByText("Fichas creadas: 1. Contactos que ya estaban en el CRM: 1.")).toBeVisible()
@@ -360,7 +349,7 @@ test.describe("Flujo comercial con Supabase local", () => {
     await expect(admin.getByRole("status").filter({hasText:/Fichas creadas: (1. Contactos que ya estaban en el CRM: 0|0. Contactos que ya estaban en el CRM: 1)/})).toBeVisible()
     const excel=await service.from("crm_records").select("obtained_on,contact_source").eq("contact_email","xlsx-redvia@example.test").single()
     expect(excel.data).toMatchObject({obtained_on:"2025-01-01",contact_source:"Archivo sintético de prueba"})
-    const exported=await admin.request.get("/portal/exportaciones/crm?buscar=csv-"+tag)
+    const exported=await admin.request.get("/portal/exportaciones/crm?region=VS&especialidad=cardiologia&prioridad=high&buscar=csv-"+tag)
     expect(exported.status()).toBe(200)
     expect(await exported.text()).toContain("csv-"+tag+"@example.test")
     expect((await professional.request.get("/portal/exportaciones/crm")).status()).toBe(403)

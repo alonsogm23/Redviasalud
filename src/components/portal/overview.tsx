@@ -1,3 +1,4 @@
+import { advancedPortal } from "@/lib/env"
 import { PendingWork, TeamInvitation } from "./operations"
 import Link from "next/link"
 import { Activity, ArrowRight, Bell, Building2, ClipboardList, Handshake, Stethoscope } from "lucide-react"
@@ -41,7 +42,53 @@ export async function BusinessStats({ session }: { session: PortalSession }) {
   </>
 }
 
+async function CommercialOverview({ client }: PortalSession) {
+  const [stats, incoming, upcoming] = await Promise.all([
+    client.rpc("commercial_metrics"),
+    client.from("lead_enquiries").select("id,record_id,name,received_at,kind").order("received_at", { ascending: false }).limit(8),
+    client.from("crm_activities").select("id,record_id,body,due_date").not("due_date", "is", null)
+      .is("completed_at", null).order("due_date").limit(8),
+  ])
+  const metrics = checked(stats) as Record<string, number>
+  const enquiries = checked(incoming) ?? []
+  const reminders = checked(upcoming) ?? []
+  const indicators = [
+    ["centers", "Centros médicos", "/portal/crm?tipo=center"],
+    ["professionals", "Especialistas", "/portal/crm?tipo=professional"],
+    ["enquiries", "Solicitudes web acumuladas", "#solicitudes"],
+    ["messages", "Mensajes sin revisar", "/portal/contactos?estado=new"],
+    ["new", "Contactos nuevos", "/portal/crm?estado=new"],
+    ["negotiating", "En negociación", "/portal/crm?estado=negotiating"],
+    ["active", "Activos", "/portal/crm?estado=active"],
+    ["due", "Seguimientos de hoy o vencidos", "#seguimientos"],
+  ]
+  return <>
+    <PageHeader title="Resumen comercial" description="Consulta las solicitudes recibidas y organiza los próximos contactos."
+      actions={<Button asChild><Link href="/portal/crm">Abrir directorio <ArrowRight aria-hidden="true" /></Link></Button>} />
+    <div className="grid grid-cols-2 gap-x-6 xl:grid-cols-4">
+      {indicators.map(([key, label, href]) => <Link key={key} href={href} className="border-t border-line py-5 hover:text-accent">
+        <span className="block text-3xl font-semibold tabular-nums">{metrics[key].toLocaleString("es-CL")}</span>
+        <span className="text-sm">{label}</span>
+      </Link>)}
+    </div>
+    <div className="mt-7 grid items-start gap-5 lg:grid-cols-2">
+      <section id="solicitudes"><Panel title="Últimas solicitudes">
+        {enquiries.length ? <div className="divide-y divide-line">{enquiries.map(item => <RecordLink key={item.id}
+          href={`/portal/crm/${item.record_id}`} title={item.name}
+          meta={`${item.kind === "center" ? "Centro médico" : "Especialista"} · ${date.format(new Date(item.received_at))}`} />)}</div>
+          : <p>Aún no hay solicitudes.</p>}
+      </Panel></section>
+      <section id="seguimientos"><Panel title="Próximos seguimientos">
+        {reminders.length ? <div className="divide-y divide-line">{reminders.map(item => <RecordLink key={item.id}
+          href={`/portal/crm/${item.record_id}`} title={item.body} meta={dateOnly(item.due_date)} />)}</div>
+          : <p>No hay recordatorios pendientes.</p>}
+      </Panel></section>
+    </div>
+  </>
+}
+
 export async function Overview({ session }: { session: PortalSession }) {
+  if (session.staff && !advancedPortal) return <CommercialOverview {...session} />
   const { client, profile, role, staff } = session
   const notifications = client.from("notifications").select("*").order("occurred_at", { ascending: false }).limit(5)
   const isCenter = role === "center"
